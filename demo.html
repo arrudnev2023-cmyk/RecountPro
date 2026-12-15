@@ -17,29 +17,22 @@
 
   <!-- 🔥 Проверка авторизации и таймера -->
   <script>
-    // Проверяем, авторизован ли пользователь
     const isLoggedIn = localStorage.getItem("isLoggedIn");
     const loginTime = localStorage.getItem("loginTime");
 
-    // Если нет данных — отправляем на логин
     if (!isLoggedIn || !loginTime) {
       window.location.href = "login1.html";
     }
 
-    // Проверяем, прошло ли больше 2 часов (7200000 мс)
     const now = Date.now();
     const diff = now - Number(loginTime);
 
     if (diff > 7200000) {
-      // Удаляем данные авторизации
       localStorage.removeItem("isLoggedIn");
       localStorage.removeItem("loginTime");
-
-      // Отправляем на логин
       window.location.href = "login1.html";
     }
 
-    // Обновляем время активности
     localStorage.setItem("loginTime", Date.now());
   </script>
   <!-- 🔥 Конец проверки -->
@@ -56,7 +49,6 @@
       --border: #d1d5db;
     }
     body {
-
       font-family: "Segoe UI", system-ui, sans-serif;
       margin: 0;
       color: var(--text);
@@ -73,355 +65,314 @@
       background: #000;
     }
 
-    /* Макет: 3 зоны */
-   /* Шапка */
-#header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 1000;
-  background: rgba(20, 20, 20, 0.7); /* полупрозрачный тёмный фон */
-  color: #f5f5f5;
-  padding: 0.8rem 1rem;
-  border-radius: 0 0 20px 20px; /* скруглённые нижние углы */
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-  backdrop-filter: blur(12px) saturate(180%); /* эффект стекла */
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  animation: fadeInDown 0.4s ease;
-}
+    /* Шапка */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(20, 20, 20, 0.7);
+      color: #f5f5f5;
+      padding: 0.8rem 1rem;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      animation: fadeInDown 0.4s ease;
+    }
 
-/* Заголовок */
-#header h1 {
-  margin: 0;
-  font-size: 1.3rem;
-  text-align: center;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
+    #header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
 
-/* Контейнер поиска */
-#search-container {
-  margin-top: 0.6rem;
-  background: rgba(40, 40, 40, 0.6);
-  border-radius: 12px;
-  padding: 0.4rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
+    #search-container {
+      margin-top: 0.6rem;
+      background: rgba(40, 40, 40, 0.6);
+      border-radius: 12px;
+      padding: 0.4rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
 
-/* Поле поиска */
-#search {
-  width: 100%;
-  padding: 0.6rem 2.5rem 0.6rem 0.8rem;
-  font-size: 1rem;
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px;
-  box-sizing: border-box;
-  background: rgba(30,30,30,0.8);
-  color: #f5f5f5;
-  transition: border 0.2s ease, background 0.2s ease;
-}
+    #search {
+      width: 100%;
+      padding: 0.6rem 2.5rem 0.6rem 0.8rem;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      box-sizing: border-box;
+      background: rgba(30,30,30,0.8);
+      color: #f5f5f5;
+      transition: border 0.2s ease, background 0.2s ease;
+    }
 
-#search:focus {
-  border: 1px solid #6a11cb; /* акцент при фокусе */
-  background: rgba(40,40,40,0.9);
-  outline: none;
-}
+    #search:focus {
+      border: 1px solid #6a11cb;
+      background: rgba(40,40,40,0.9);
+      outline: none;
+    }
 
-/* Кнопка очистки */
-/* Кнопка очистки (обновлённая позиция, чтобы не мешать микрофону) */
-#clear-search {
-  position: absolute;
-  right: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  font-size: 1.2rem;
-  color: #aaa;
-  cursor: pointer;
-  transition: color 0.2s ease;
-  z-index: 2;
-}
-#clear-search:hover { color: #fff; }
+    #clear-search {
+      position: absolute;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      color: #aaa;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      z-index: 2;
+    }
+    #clear-search:hover { color: #fff; }
 
-}
     /* Голосовой поиск: индикатор записи */
-#voice-search-btn {
-  position: absolute;
-  right: 2.6rem; /* согласуется с правкой #clear-search */
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  z-index: 2;
-}
-#voice-search-btn[aria-pressed="true"] #voice-icon path {
-  stroke: var(--accent);
-  transition: stroke 0.15s ease;
-}
-#voice-search-btn.recording #voice-icon {
-  animation: pulse 1s infinite;
-}
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.08); opacity: 0.85; }
-  100% { transform: scale(1); opacity: 1; }
-}
+    #voice-search-btn {
+      position: absolute;
+      right: 2.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      z-index: 2;
+    }
+    #voice-search-btn[aria-pressed="true"] #voice-icon path {
+      stroke: var(--accent);
+      transition: stroke 0.15s ease;
+    }
+    #voice-search-btn.recording #voice-icon {
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.85; }
+      100% { transform: scale(1); opacity: 1; }
+    }
 
-
-#clear-search:hover {
-  color: #fff;
-}
-
-/* Анимация появления */
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Контент (карточки) */
- 
-#content {
-  position: fixed;
-  top: 6.5rem; /* высота шапки */
-  bottom: 0;
-  left: 0; right: 0;
-  overflow-y: auto;
-  padding: 0.5rem;
-  box-sizing: border-box;
-  z-index: 1;
-  transition: padding-bottom 0.3s ease;
-}
-/* Отступ снизу при показе клавиатуры */
-#content.with-keyboard {
-  padding-bottom: 35vh;
-}
+    #content {
+      position: fixed;
+      top: 6.5rem;
+      bottom: 0;
+      left: 0; right: 0;
+      overflow-y: auto;
+      padding: 0.5rem;
+      box-sizing: border-box;
+      z-index: 1;
+      transition: padding-bottom 0.3s ease;
+    }
+    #content.with-keyboard {
+      padding-bottom: 35vh;
+    }
 
-.item {
-  margin: 0.5rem auto;
-  padding: 1rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  max-width: 600px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  background: linear-gradient(135deg, #1e1e2f, #2a2a40);
-  color: #fff;
-  border-left: 6px solid transparent;
-}
-.item.match { border-left-color: #22c55e; }
-.item.missing { border-left-color: #ef4444; }
-.item.excess { border-left-color: #3b82f6; }
-.field { margin-bottom: 0.4rem; font-size: 0.9rem; }
-.label { font-weight: 600; }
+    .item {
+      margin: 0.5rem auto;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      max-width: 600px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+      color: #fff;
+      border-left: 6px solid transparent;
+    }
+    .item.match { border-left-color: #22c55e; }
+    .item.missing { border-left-color: #ef4444; }
+    .item.excess { border-left-color: #3b82f6; }
+    .field { margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .label { font-weight: 600; }
 
-input[data-code] {
-  width: 100%;
-  padding: 0.6rem;
-  font-size: 1rem;
-  box-sizing: border-box;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fefefe;
-  color: #000;
-
-  /* ✨ добавлено: цвет курсора */
-  caret-color: var(--accent, #6a11cb);
-}
+    input[data-code] {
+      width: 100%;
+      padding: 0.6rem;
+      font-size: 1rem;
+      box-sizing: border-box;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fefefe;
+      color: #000;
+      caret-color: var(--accent, #6a11cb);
+    }
 
     /* Клавиатура */
     #custom-keyboard {
-  position: fixed;
-  bottom: -40vh;
-  left: 0; right: 0;
-  height: 33vh;
-  background: #111;
-  padding: 0.5rem;
-  box-sizing: border-box;
-  z-index: 3000;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 0.5rem;
-  transition: bottom 0.3s ease;
+      position: fixed;
+      bottom: -40vh;
+      left: 0; right: 0;
+      height: 33vh;
+      background: #111;
+      padding: 0.5rem;
+      box-sizing: border-box;
+      z-index: 3000;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 0.5rem;
+      transition: bottom 0.3s ease;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
 
-  /* 🔒 отключаем выделение и вызовы по долгому тапу */
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
+    #custom-keyboard.show { bottom: 0; }
 
-#custom-keyboard.show { bottom: 0; }
+    #custom-keyboard button {
+      width: 100%;
+      height: 100%;
+      font-size: 1.6rem;
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
 
-#custom-keyboard button {
-  width: 100%;
-  height: 100%;
-  font-size: 1.6rem;           /* ≥16px, чтобы iOS не зумил */
-  background: #333;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+    #custom-keyboard button:active {
+      background: #555;
+      transform: scale(0.95);
+    }
 
-  /* 🔥 убираем двойной тап‑зум */
-  touch-action: manipulation;
+    /* Обёртка меню */
+    #menu-wrapper {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
 
-  /* отключаем выделение текста на кнопках */
-  -webkit-user-select: none;
-  user-select: none;
+    #menu-toggle, #flashlight-btn, #ocr-btn {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 0 12px rgba(106,17,203,0.6);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  /* плавный отклик */
-  transition: background 0.15s ease, transform 0.1s ease;
-}
+    #menu-toggle svg, #flashlight-btn svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+      fill: #fff;
+    }
 
-/* Эффект нажатия */
-#custom-keyboard button:active {
-  background: #555;
-  transform: scale(0.95);
-}
+    #menu-toggle:hover, #flashlight-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 18px rgba(37,117,252,0.8);
+    }
 
+    #menu-toggle:active, #flashlight-btn:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
+    }
 
-   /* Обёртка меню */
-#menu-wrapper {
-  position: fixed;
-  bottom: 1rem;
-  right: 1rem;
-  z-index: 1001;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-}
+    #menu-actions {
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+      background: rgba(20, 20, 20, 0.7);
+      padding: 1rem;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px) saturate(180%);
+      animation: fadeIn 0.35s ease;
+    }
 
-#menu-toggle, #flashlight-btn, #ocr-btn {
-  background: linear-gradient(135deg, #6a11cb, #2575fc);
-  color: #fff;
-  border: none;
-  padding: 0.8rem 1.2rem;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 0 12px rgba(106,17,203,0.6);
-  transition: all 0.3s ease;
-  backdrop-filter: blur(6px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-   
-/* SVG внутри кнопок */
-#menu-toggle svg, #flashlight-btn svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  fill: #fff;
-}
+    #menu-actions button {
+      background: linear-gradient(145deg, #1f1f1f, #2c2c2c);
+      color: #f9f9f9;
+      border: none;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.4);
+      letter-spacing: 0.3px;
+    }
 
-/* Hover‑эффект */
-#menu-toggle:hover, #flashlight-btn:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 18px rgba(37,117,252,0.8);
-}
+    #menu-actions button:hover {
+      background: linear-gradient(145deg, #2c2c2c, #3a3a3a);
+      transform: translateX(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 10px rgba(255,255,255,0.15);
+    }
 
-/* Active‑состояние */
-#menu-toggle:active, #flashlight-btn:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
-}
+    #menu-actions button:active {
+      transform: translateX(0) scale(0.97);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
+    }
 
-/* Выпадающее меню (glassmorphism) */
-#menu-actions {
-  display: none;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 0.7rem;
-  background: rgba(20, 20, 20, 0.7);
-  padding: 1rem;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
-  backdrop-filter: blur(12px) saturate(180%);
-  animation: fadeIn 0.35s ease;
-}
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-/* Кнопки меню */
-#menu-actions button {
-  background: linear-gradient(145deg, #1f1f1f, #2c2c2c);
-  color: #f9f9f9;
-  border: none;
-  padding: 0.7rem 1rem;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 14px rgba(0,0,0,0.4);
-  letter-spacing: 0.3px;
-}
-
-#menu-actions button:hover {
-  background: linear-gradient(145deg, #2c2c2c, #3a3a3a);
-  transform: translateX(-3px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 10px rgba(255,255,255,0.15);
-}
-
-#menu-actions button:active {
-  transform: translateX(0) scale(0.97);
-  box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
-}
-
-/* Анимация появления */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px) scale(0.95); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-
-
-
-    /* Скрытие карточек при поиске */
     .hidden { display: none !important; }
 
-    /* Экспорт PDF — уменьшенный шрифт */
     #export-area {
-  font-size: 8px;   /* компактный шрифт */
-  line-height: 1.2; /* плотнее строки */
-}
+      font-size: 8px;
+      line-height: 1.2;
+    }
 
-#export-area th,
-#export-area td {
-  padding: 2px 3px; /* меньше отступы */
-}
+    #export-area th,
+    #export-area td {
+      padding: 2px 3px;
+    }
 
-  
-/* ===== RecountPro: встроенный сканер в модальном окне ===== */
-#barcode-scan-btn{background:linear-gradient(135deg,#079b70,#087f8c);color:#fff;border:0;border-radius:12px;padding:.8rem 1rem;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
-#barcode-modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:12px;box-sizing:border-box;}
-#barcode-modal.open{display:flex}
-#barcode-panel{width:min(520px,100%);max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#151923;color:#fff;border:1px solid #394154;border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:0 20px 70px rgba(0,0,0,.55)}
-#barcode-panel h2{margin:0 0 8px;font-size:1.2rem;color:#fff}
-#barcode-panel p{color:#c2c8d4;font-size:.9rem;line-height:1.45}
-#barcode-video-wrap{position:relative;background:#050505;border-radius:14px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center}
-#barcode-video{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#050505}
-#barcode-scan-status{padding:10px;border-radius:10px;background:#222b3b;margin:10px 0;font-size:.9rem;color:#e5e7eb}
-#barcode-scan-status.success{background:#123b30;color:#a7f3d0}
-#barcode-scan-status.error{background:#48212a;color:#fecdd3}
-#barcode-manual,#barcode-product-search,#barcode-product-select{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #4b5563;background:#0f1420;color:#fff;margin:6px 0 10px;font-size:16px;min-height:48px}
-.barcode-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.barcode-actions button{flex:1;min-width:110px;min-height:48px;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
-#barcode-start{background:#0d9b71;color:#fff}
-#barcode-stop,#barcode-close{background:#343e50;color:#fff}
-#barcode-assign{background:#2563eb;color:#fff;width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;min-height:48px}
-#barcode-assign-area{display:none;margin-top:12px;padding:12px;background:#202a3a;border-radius:12px}
-.item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
-@keyframes barcodePulse{50%{transform:scale(1.015)}}
-@media(max-width:480px){#barcode-panel{padding:13px}#barcode-video{max-height:32vh}}
-
-</style>
+    /* ===== RecountPro: встроенный сканер в модальном окне ===== */
+    #barcode-scan-btn{background:linear-gradient(135deg,#079b70,#087f8c);color:#fff;border:0;border-radius:12px;padding:.8rem 1rem;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
+    #barcode-modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:12px;box-sizing:border-box;}
+    #barcode-modal.open{display:flex}
+    #barcode-panel{width:min(520px,100%);max-height:calc(100dvh - 24px);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#151923;color:#fff;border:1px solid #394154;border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:0 20px 70px rgba(0,0,0,.55)}
+    #barcode-panel h2{margin:0 0 8px;font-size:1.2rem;color:#fff}
+    #barcode-panel p{color:#c2c8d4;font-size:.9rem;line-height:1.45}
+    #barcode-video-wrap{position:relative;background:#050505;border-radius:14px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+    #barcode-video{display:block;width:100%;height:auto;max-height:42vh;object-fit:cover;background:#050505}
+    #barcode-scan-status{padding:10px;border-radius:10px;background:#222b3b;margin:10px 0;font-size:.9rem;color:#e5e7eb}
+    #barcode-scan-status.success{background:#123b30;color:#a7f3d0}
+    #barcode-scan-status.error{background:#48212a;color:#fecdd3}
+    #barcode-manual,#barcode-product-search,#barcode-product-select{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #4b5563;background:#0f1420;color:#fff;margin:6px 0 10px;font-size:16px;min-height:48px}
+    .barcode-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .barcode-actions button{flex:1;min-width:110px;min-height:48px;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+    #barcode-start{background:#0d9b71;color:#fff}
+    #barcode-stop,#barcode-close{background:#343e50;color:#fff}
+    #barcode-assign{background:#2563eb;color:#fff;width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;min-height:48px}
+    #barcode-assign-area{display:none;margin-top:12px;padding:12px;background:#202a3a;border-radius:12px}
+    .item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
+    @keyframes barcodePulse{50%{transform:scale(1.015)}}
+    @media(max-width:480px){#barcode-panel{padding:13px}#barcode-video{max-height:36vh}}
+  </style>
 </head>
 <body>
   <!-- Фон canvas -->
@@ -432,24 +383,24 @@ input[data-code] {
     <h1>RecountPro — Пересчёт</h1>
     <div id="search-container">
       <div id="search-wrapper" style="position:relative;">
-  <input type="text" id="search" placeholder="Поиск..."
-         autocomplete="off" autocorrect="off"
-         autocapitalize="off" spellcheck="false" aria-label="Поиск" />
-  <button id="clear-search" type="button" aria-label="Очистить поиск">×</button>
+        <input type="text" id="search" placeholder="Поиск..."
+               autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false" aria-label="Поиск" />
+        <button id="clear-search" type="button" aria-label="Очистить поиск">×</button>
 
-  <!-- Кнопка голосового поиска -->
-  <button id="voice-search-btn" type="button" aria-label="Голосовой поиск" aria-pressed="false"
-          style="position:absolute; right:2.6rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:4px;">
-    <svg id="voice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M19 11v1a7 7 0 0 1-14 0v-1" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M12 19v3" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
-</div>
-
+        <!-- Кнопка голосового поиска -->
+        <button id="voice-search-btn" type="button" aria-label="Голосовой поиск" aria-pressed="false"
+                style="position:absolute; right:2.6rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:4px;">
+          <svg id="voice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 11v1a7 7 0 0 1-14 0v-1" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 19v3" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
+
   <!-- Контент -->
   <div id="content">
     <div id="list"></div>
@@ -466,105 +417,88 @@ input[data-code] {
   <!-- Меню -->
   <div id="menu-wrapper">
     <div style="display:flex; gap:0.5rem;">
-     <!-- Кнопки -->
-<div style="display:flex; gap:0.5rem;">
- <button id="flashlight-btn" aria-label="Flashlight">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <!-- ТВОЙ ФОНАРИК -->
-    <g stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="8" y="2.5" width="8" height="4" rx="1.2" fill="none"/>
-      <rect x="9.5" y="6.5" width="5" height="9" rx="1.2" fill="none"/>
-      <rect x="8.5" y="16.5" width="7" height="4.5" rx="1.4" fill="none"/>
-      <line x1="12" y1="2" x2="12" y2="0.5" />
-      <line x1="9"  y1="3" x2="7.5" y2="1.8" />
-      <line x1="15" y1="3" x2="16.5" y2="1.8" />
-    </g>
-    <circle cx="12" cy="11" r="0.9" fill="#111"/>
-  </svg>
- </button>
-  
-  <button id="barcode-scan-btn" type="button" aria-label="Сканировать штрихкод">▦ Сканер</button>
-  <button id="menu-toggle" aria-label="Menu">
-    <!-- SVG меню (три полоски) -->
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-      <rect x="4" y="6" width="16" height="2.2" rx="1.1" fill="white"/>
-      <rect x="4" y="11" width="16" height="2.2" rx="1.1" fill="white"/>
-      <rect x="4" y="16" width="16" height="2.2" rx="1.1" fill="white"/>
-    </svg>
-  </button>
-</div>
+      <div style="display:flex; gap:0.5rem;">
+        <button id="flashlight-btn" aria-label="Flashlight">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <g stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="2.5" width="8" height="4" rx="1.2" fill="none"/>
+              <rect x="9.5" y="6.5" width="5" height="9" rx="1.2" fill="none"/>
+              <rect x="8.5" y="16.5" width="7" height="4.5" rx="1.4" fill="none"/>
+              <line x1="12" y1="2" x2="12" y2="0.5" />
+              <line x1="9"  y1="3" x2="7.5" y2="1.8" />
+              <line x1="15" y1="3" x2="16.5" y2="1.8" />
+            </g>
+            <circle cx="12" cy="11" r="0.9" fill="#111"/>
+          </svg>
+        </button>
 
+        <button id="barcode-scan-btn" type="button" aria-label="Сканировать штрихкод">▦ Сканер</button>
+        <button id="menu-toggle" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="6" width="16" height="2.2" rx="1.1" fill="white"/>
+            <rect x="4" y="11" width="16" height="2.2" rx="1.1" fill="white"/>
+            <rect x="4" y="16" width="16" height="2.2" rx="1.1" fill="white"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
-
-
     <div id="ocr-debug" style="
-  position: fixed;
-  bottom: 10px;
-  left: 10px;
-  background: rgba(0,0,0,0.7);
-  color: #0f0;
-  padding: 10px;
-  font-size: 16px;
-  z-index: 99999;
-  max-width: 90vw;
-  white-space: pre-wrap;
-"></div>
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.7);
+      color: #0f0;
+      padding: 10px;
+      font-size: 16px;
+      z-index: 99999;
+      max-width: 90vw;
+      white-space: pre-wrap;
+      display: none;
+    "></div>
 
-
-
-
-    
     <div id="menu-actions">
-  <button onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
-  <button onclick="exportPDF()"> Скачать ЛР</button>
-  <button onclick="saveSession()"> Сохранить </button>
-  <button onclick="openSessionModal()"> Управлять </button>
-  <button onclick="showSummaryModal()"> Итог</button>
-  <button onclick="clearRecount()"> Очистить пересчёт</button>
-
-  <button type="button" onclick="openBarcodeScanner()"> Сканер штрихкодов</button>
-</div>
-
+      <button onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
+      <button onclick="exportPDF()"> Скачать ЛР</button>
+      <button onclick="saveSession()"> Сохранить </button>
+      <button onclick="openSessionModal()"> Управлять </button>
+      <button onclick="showSummaryModal()"> Итог</button>
+      <button onclick="clearRecount()"> Очистить пересчёт</button>
+      <button type="button" onclick="openBarcodeScanner()"> Сканер штрихкодов</button>
+    </div>
   </div>
 
   <!-- Скрытый input для загрузки PDF -->
   <input type="file" id="upload" accept=".pdf" style="display:none;">
 
   <!-- Модальное окно для итогов -->
- <div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+  <div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
        background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
-  <div style="background:#fff; max-width:95%; width:95%; max-height:85%; 
-              border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.4); 
-              position:relative; display:flex; flex-direction:column;">
-
-    <!-- Хедер с заголовком и крестиком -->
-    <div style="position:sticky; top:0; background:#fff; 
-                display:flex; justify-content:center; align-items:center;
-                padding:0.5rem 2rem; border-bottom:1px solid #ddd; z-index:10;">
-      <h2 style="margin:0; font-size:1rem; color:var(--accent); flex:1; text-align:center;">
-        Итог пересчёта
-      </h2>
-      <button onclick="document.getElementById('modal').style.display='none'"
-              style="position:absolute; top:8px; right:8px; background:none; border:none; 
-                     font-size:1.4rem; cursor:pointer; color:#666;">✖</button>
-    </div>
-
-    <!-- Контент с таблицей -->
-    <div style="flex:1; overflow:auto; padding:0.5rem;">
-      <div id="modal-content" style="font-size:0.75rem;"></div>
-    </div>
-
-    <!-- Футер с кнопкой -->
-    <div style="padding:0.5rem; border-top:1px solid #ddd;">
-      <button onclick="document.getElementById('modal').style.display='none'" 
-              style="background:var(--accent); color:#fff; border:none; padding:0.5rem 1rem;
-                     border-radius:6px; cursor:pointer; width:100%; font-size:0.9rem;">
-        Закрыть
-      </button>
+    <div style="background:#fff; max-width:95%; width:95%; max-height:85%;
+                border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.4);
+                position:relative; display:flex; flex-direction:column;">
+      <div style="position:sticky; top:0; background:#fff;
+                  display:flex; justify-content:center; align-items:center;
+                  padding:0.5rem 2rem; border-bottom:1px solid #ddd; z-index:10;">
+        <h2 style="margin:0; font-size:1rem; color:var(--accent); flex:1; text-align:center;">
+          Итог пересчёта
+        </h2>
+        <button onclick="document.getElementById('modal').style.display='none'"
+                style="position:absolute; top:8px; right:8px; background:none; border:none;
+                       font-size:1.4rem; cursor:pointer; color:#666;">✖</button>
+      </div>
+      <div style="flex:1; overflow:auto; padding:0.5rem;">
+        <div id="modal-content" style="font-size:0.75rem;"></div>
+      </div>
+      <div style="padding:0.5rem; border-top:1px solid #ddd;">
+        <button onclick="document.getElementById('modal').style.display='none'"
+                style="background:var(--accent); color:#fff; border:none; padding:0.5rem 1rem;
+                       border-radius:6px; cursor:pointer; width:100%; font-size:0.9rem;">
+          Закрыть
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
   <!-- Модальное окно для сессий -->
   <div id="session-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
@@ -573,7 +507,7 @@ input[data-code] {
                 border-radius:12px; padding:1rem; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
       <h2 style="margin-top:0; font-size:1.2rem; color:var(--accent);">Сессии</h2>
       <div id="session-list"></div>
-      <button onclick="document.getElementById('session-modal').style.display='none'" 
+      <button onclick="document.getElementById('session-modal').style.display='none'"
               style="margin-top:1rem; background:var(--accent); color:#fff; border:none; padding:0.6rem 1rem;
                      border-radius:8px; cursor:pointer; width:100%;">Закрыть</button>
     </div>
@@ -599,36 +533,36 @@ input[data-code] {
     </table>
   </div>
 
-<!-- Модальное окно сканера штрихкодов -->
-<section id="barcode-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="barcode-title">
-  <div id="barcode-panel">
-    <h2 id="barcode-title">Сканер штрихкодов</h2>
-    <p>Наведите камеру на штрихкод. При первом сканировании выберите товар из загруженного списка — связь сохранится на этом устройстве.</p>
-    <div id="barcode-video-wrap"><video id="barcode-video" playsinline webkit-playsinline muted></video></div>
-    <div id="barcode-scan-status" role="status">Нажмите «Включить камеру», чтобы начать сканирование.</div>
-    <div id="barcode-result" aria-live="polite"></div>
-    <div id="barcode-assign-area">
-      <p>Этот штрихкод ещё не связан с товаром. Выберите товар:</p>
-      <input id="barcode-product-search" type="search" placeholder="Поиск товара по названию или артикулу" autocomplete="off">
-      <select id="barcode-product-select"><option value="">Сначала загрузите список товаров</option></select>
-      <button id="barcode-assign" type="button">Сохранить связь на телефоне</button>
+  <!-- Модальное окно сканера штрихкодов -->
+  <section id="barcode-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="barcode-title">
+    <div id="barcode-panel">
+      <h2 id="barcode-title">Сканер штрихкодов</h2>
+      <p>Наведите камеру на штрихкод — окно закроется автоматически после считывания.</p>
+      <div id="barcode-video-wrap">
+        <video id="barcode-video" autoplay playsinline webkit-playsinline muted></video>
+      </div>
+      <div id="barcode-scan-status" role="status">Запускаем камеру…</div>
+      <div id="barcode-result" aria-live="polite"></div>
+      <div id="barcode-assign-area">
+        <p>Этот штрихкод ещё не связан с товаром. Выберите товар:</p>
+        <input id="barcode-product-search" type="search" placeholder="Поиск товара по названию или артикулу" autocomplete="off">
+        <select id="barcode-product-select"><option value="">Сначала загрузите список товаров</option></select>
+        <button id="barcode-assign" type="button">Сохранить связь на телефоне</button>
+      </div>
+      <p>Если камера недоступна, можно ввести штрихкод вручную:</p>
+      <input id="barcode-manual" type="text" inputmode="numeric" autocomplete="off" placeholder="Введите цифры штрихкода">
+      <div class="barcode-actions">
+        <button id="barcode-start" type="button">Включить камеру</button>
+        <button id="barcode-stop" type="button">Остановить</button>
+        <button id="barcode-close" type="button">Закрыть</button>
+      </div>
+      <p style="font-size:.75rem">Камера работает на сайте по HTTPS после разрешения доступа. Сохранённые связи хранятся в памяти этого браузера на телефоне.</p>
     </div>
-    <p>Если камера недоступна, можно ввести штрихкод вручную:</p>
-    <input id="barcode-manual" type="text" inputmode="numeric" autocomplete="off" placeholder="Введите цифры штрихкода">
-    <div class="barcode-actions">
-      <button id="barcode-start" type="button">Включить камеру</button>
-      <button id="barcode-stop" type="button">Остановить</button>
-      <button id="barcode-close" type="button">Закрыть</button>
-    </div>
-    <p style="font-size:.75rem">Камера работает на сайте по HTTPS после разрешения доступа. Сохранённые связи хранятся в памяти этого браузера на телефоне.</p>
-  </div>
-</section>
+  </section>
 
 <script>
-
-  // Время последней активности
   const LAST_ACTIVITY_KEY = "lastActivity";
-  const MAX_IDLE_TIME = 6 * 60 * 60 * 1000; // 6 часов
+  const MAX_IDLE_TIME = 6 * 60 * 60 * 1000;
 
   function updateActivity() {
     localStorage.setItem(LAST_ACTIVITY_KEY, Date.now().toString());
@@ -643,90 +577,70 @@ input[data-code] {
     }
   }
 
-  // Обновляем активность при действиях
   ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(evt => {
     document.addEventListener(evt, updateActivity, { passive: true });
   });
 
-  // Проверка каждые 60 секунд
   setInterval(checkIdleTime, 30 * 60 * 1000);
   updateActivity();
 
-  // Базовые переменные
   const list = document.getElementById("list");
   const searchInput = document.getElementById("search");
   const keyboard = document.getElementById("custom-keyboard");
   let allItems = [], activeInput = null;
   let sessionValues = {};
 
-// Восстановление при загрузке страницы
-window.addEventListener("DOMContentLoaded", () => {
-  // 🔑 определяем ID локалки: берём docId из JSON, если нет — fallback по дате
-  const currentLocalkaId = (window.localkaData && window.localkaData.docId)
-    ? window.localkaData.docId
-    : "loc_" + new Date().toISOString().slice(0,10);
+  window.addEventListener("DOMContentLoaded", () => {
+    const currentLocalkaId = (window.localkaData && window.localkaData.docId)
+      ? window.localkaData.docId
+      : "loc_" + new Date().toISOString().slice(0,10);
 
-  const sessionKey = "autosave_session_" + currentLocalkaId;
-
-  // пробуем восстановить сохранённую сессию именно этой локалки
-  const savedSession = localStorage.getItem(sessionKey);
-  if (savedSession) {
-    try {
-      const session = JSON.parse(savedSession);
-      allItems = session.items || [];
-      sessionValues = session.values || {};
-    } catch {
+    const sessionKey = "autosave_session_" + currentLocalkaId;
+    const savedSession = localStorage.getItem(sessionKey);
+    if (savedSession) {
+      try {
+        const session = JSON.parse(savedSession);
+        allItems = session.items || [];
+        sessionValues = session.values || {};
+      } catch {
+        allItems = [];
+        sessionValues = {};
+      }
+    } else {
       allItems = [];
       sessionValues = {};
     }
-  } else {
-    allItems = [];
-    sessionValues = {};
-  }
 
-  if (allItems.length > 0) {
+    if (allItems.length > 0) {
+      render(allItems);
+    }
+  });
+
+  function loadLocalka(data) {
+    const currentLocalkaId = data.docId || "loc_" + new Date().toISOString().slice(0,10);
+    const sessionKey = "autosave_session_" + currentLocalkaId;
+    localStorage.removeItem(sessionKey);
+    allItems = data;
+    sessionValues = {};
+    window.localkaData = data;
     render(allItems);
   }
-});
 
-// Загрузка новой локалки
-function loadLocalka(data) {
-  // определяем ID локалки
-  const currentLocalkaId = data.docId || "loc_" + new Date().toISOString().slice(0,10);
-  const sessionKey = "autosave_session_" + currentLocalkaId;
+  function autosave() {
+    const currentLocalkaId = (window.localkaData && window.localkaData.docId)
+      ? window.localkaData.docId
+      : "loc_" + new Date().toISOString().slice(0,10);
 
-  // ❌ очищаем автосейв для этой локалки (чистый старт)
-  localStorage.removeItem(sessionKey);
+    const sessionKey = "autosave_session_" + currentLocalkaId;
+    const session = {
+      items: allItems,
+      values: sessionValues
+    };
+    localStorage.setItem(sessionKey, JSON.stringify(session));
+  }
 
-  allItems = data;
-  sessionValues = {};
-
-  // сохраняем ссылку на текущую локалку глобально, чтобы autosave знал её ID
-  window.localkaData = data;
-
-  render(allItems);
-}
-
-// Автосохранение
-function autosave() {
-  const currentLocalkaId = (window.localkaData && window.localkaData.docId)
-    ? window.localkaData.docId
-    : "loc_" + new Date().toISOString().slice(0,10);
-
-  const sessionKey = "autosave_session_" + currentLocalkaId;
-
-  const session = {
-    items: allItems,
-    values: sessionValues
-  };
-
-  localStorage.setItem(sessionKey, JSON.stringify(session));
-}
-
-  // Автосохранение при закрытии вкладки
   window.addEventListener("beforeunload", autosave);
 
-  // Группировка текста по строкам PDF
   function groupByY(items) {
     const lines = {};
     items.forEach(item => {
@@ -739,7 +653,6 @@ function autosave() {
     );
   }
 
-  // Парсинг строк в объекты товаров
   function parseLines(lines) {
     const items = [];
     for (let line of lines) {
@@ -764,7 +677,6 @@ function autosave() {
     return items;
   }
 
-  // Обновление итогов
   function updateSummary(items) {
     let match = 0, missing = 0, excess = 0, delta = 0;
     items.forEach(item => {
@@ -777,489 +689,429 @@ function autosave() {
       else { excess++; delta += actual - item.docQty; }
     });
   }
-  // Рендер списка товаров
 
-function render(items) {
-  list.innerHTML = '';
-  items.forEach(item => {
-    const value = sessionValues[item.code] || localStorage.getItem("qty_" + item.code) || "";
-    const div = document.createElement("div");
-    div.className = "item";
-    div.dataset.code = item.code;
-    div.innerHTML = `
-      <div class="field"><span class="label">Артикул:</span> ${item.code}</div>
-      <div class="field"><span class="label">Название:</span> ${item.name}</div>
-      <div class="field"><span class="label">Размерность:</span> ${item.unit}</div>
-      <div class="field"><span class="label">Цена:</span> ${item.price.toFixed(2)} ₽</div>
-      <div class="field"><span class="label">По документам:</span> ${item.docQty} шт</div>
-      <div class="field">
-        <span class="label">Фактическое количество:</span>
-        <input type="text" data-code="${item.code}" value="${value}" inputmode="none" readonly />
-      </div>
-    `;
+  function render(items) {
+    list.innerHTML = '';
+    items.forEach(item => {
+      const value = sessionValues[item.code] || localStorage.getItem("qty_" + item.code) || "";
+      const div = document.createElement("div");
+      div.className = "item";
+      div.dataset.code = item.code;
+      div.innerHTML = `
+        <div class="field"><span class="label">Артикул:</span> ${item.code}</div>
+        <div class="field"><span class="label">Название:</span> ${item.name}</div>
+        <div class="field"><span class="label">Размерность:</span> ${item.unit}</div>
+        <div class="field"><span class="label">Цена:</span> ${item.price.toFixed(2)} ₽</div>
+        <div class="field"><span class="label">По документам:</span> ${item.docQty} шт</div>
+        <div class="field">
+          <span class="label">Фактическое количество:</span>
+          <input type="text" data-code="${item.code}" value="${value}" inputmode="none" readonly />
+        </div>
+      `;
 
-    // начальная окраска при рендере
-    let actual = 0;
-    try { actual = Function("return " + value.replace(',', '.'))() || 0; } catch {}
-    if (actual === item.docQty) div.classList.add("match");
-    else if (actual < item.docQty) div.classList.add("missing");
-    else if (actual > item.docQty) div.classList.add("excess");
+      let actual = 0;
+      try { actual = Function("return " + value.replace(',', '.'))() || 0; } catch {}
+      if (actual === item.docQty) div.classList.add("match");
+      else if (actual < item.docQty) div.classList.add("missing");
+      else if (actual > item.docQty) div.classList.add("excess");
 
-    list.appendChild(div);
-  });
-  updateSummary(allItems);
-  attachInputHandlers(); // подключаем твою кастомную клавиатуру и обработку ввода
-}
-
-// Подключение обработчиков для инпутов и клавиатуры
-function attachInputHandlers() {
-  document.querySelectorAll('input[data-code]').forEach(input => {
-    input.addEventListener('focus', () => {
-      activeInput = input;
-      keyboard.classList.add("show");
-      document.getElementById("content").classList.add("with-keyboard");
-      setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      list.appendChild(div);
     });
-    input.addEventListener('click', () => {
-      activeInput = input;
-      keyboard.classList.add("show");
-      document.getElementById("content").classList.add("with-keyboard");
-      setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-    });
-  });
-
-  // Клики по кнопкам клавиатуры
-  keyboard.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => {
-      if (!activeInput) return;
-      const val = btn.textContent;
-      if (val === "←") {
-        activeInput.value = activeInput.value.slice(0, -1);
-      } else {
-        activeInput.value += val;
-      }
-      // 🔥 теперь событие всплывает и ловится глобальным обработчиком
-      activeInput.dispatchEvent(new Event("input", { bubbles: true }));
-    };
-  });
-
-  // Скрытие клавиатуры при клике вне
-  document.addEventListener("click", e => {
-    if (!e.target.closest("#custom-keyboard") && !e.target.matches("input[data-code]")) {
-      keyboard.classList.remove("show");
-      document.getElementById("content").classList.remove("with-keyboard");
-      activeInput = null;
-    }
-  });
-}
-
-
-// Поиск
-
-// Функция нормализации текста для поиска
-function normalize(str) {
-  return String(str || "")
-    .toLowerCase()
-    .replace(/ё/g, "е")   // ё → е
-    .replace(/№/g, "")    // убираем символ №
-    .replace(/\s+/g, " ") // схлопываем пробелы
-    .trim();
-}
-
-// Проверка: все ли слова из запроса встречаются в строке
-function matchesQuery(text, query) {
-  const words = query.split(" ");
-  return words.every(w => text.includes(w));
-}
-
-// Поиск
-searchInput.addEventListener("input", () => {
-  const q = normalize(searchInput.value);
-
-  document.querySelectorAll("#list .item").forEach(div => {
-    const code = normalize(div.dataset.code);
-    const item = allItems.find(i => i.code === div.dataset.code);
-    if (!item) { 
-      div.classList.add("hidden"); 
-      return; 
-    }
-
-    const name = normalize(item.name);
-
-    // теперь ищем по частям: каждое слово из запроса должно встретиться
-    const match = matchesQuery(name, q) || matchesQuery(code, q);
-
-    div.classList.toggle("hidden", !match);
-  });
-});
-
-
-// Очистка поиска
-document.getElementById("clear-search").addEventListener("click", () => {
-  searchInput.value = '';
-  document.querySelectorAll("#list .item").forEach(div => div.classList.remove("hidden"));
-});
-
-// Обработка ввода значений и перекраска карточек
-list.addEventListener("input", e => {
-  if (e.target.tagName === "INPUT") {
-    const code = e.target.dataset.code;
-    const value = e.target.value;
-    sessionValues[code] = value;
-    localStorage.setItem("qty_" + code, value);
-
-    const raw = value.replace(',', '.').trim();
-    let actual = NaN;
-
-    try {
-      let safeRaw = raw;
-
-      // если строка оканчивается на оператор (+ - * /), убираем его
-      if (/[\+\-\*\/]$/.test(safeRaw)) {
-        safeRaw = safeRaw.slice(0, -1);
-      }
-
-      if (safeRaw) {
-        actual = Function("return " + safeRaw)();
-      }
-    } catch {
-      actual = NaN;
-    }
-
-    const item = allItems.find(i => i.code === code);
-    const card = e.target.closest(".item");
-    card.classList.remove("match", "missing", "excess");
-
-    if (!value) {
-      // нейтральный вид
-    } else if (!isNaN(actual)) {
-      if (actual === item.docQty) {
-        card.classList.add("match");
-      } else if (actual < item.docQty) {
-        card.classList.add("missing");
-      } else if (actual > item.docQty) {
-        card.classList.add("excess");
-      }
-    }
-
     updateSummary(allItems);
+    attachInputHandlers();
+  }
+
+  function attachInputHandlers() {
+    document.querySelectorAll('input[data-code]').forEach(input => {
+      input.addEventListener('focus', () => {
+        activeInput = input;
+        keyboard.classList.add("show");
+        document.getElementById("content").classList.add("with-keyboard");
+        setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      });
+      input.addEventListener('click', () => {
+        activeInput = input;
+        keyboard.classList.add("show");
+        document.getElementById("content").classList.add("with-keyboard");
+        setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      });
+    });
+
+    keyboard.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (!activeInput) return;
+        const val = btn.textContent;
+        if (val === "←") {
+          activeInput.value = activeInput.value.slice(0, -1);
+        } else {
+          activeInput.value += val;
+        }
+        activeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+    });
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#custom-keyboard") && !e.target.matches("input[data-code]")) {
+        keyboard.classList.remove("show");
+        document.getElementById("content").classList.remove("with-keyboard");
+        activeInput = null;
+      }
+    });
+  }
+
+  function normalize(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/№/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function matchesQuery(text, query) {
+    const words = query.split(" ");
+    return words.every(w => text.includes(w));
+  }
+
+  searchInput.addEventListener("input", () => {
+    const q = normalize(searchInput.value);
+
+    document.querySelectorAll("#list .item").forEach(div => {
+      const code = normalize(div.dataset.code);
+      const item = allItems.find(i => i.code === div.dataset.code);
+      if (!item) {
+        div.classList.add("hidden");
+        return;
+      }
+
+      const name = normalize(item.name);
+      const match = matchesQuery(name, q) || matchesQuery(code, q);
+      div.classList.toggle("hidden", !match);
+    });
+  });
+
+  document.getElementById("clear-search").addEventListener("click", () => {
+    searchInput.value = '';
+    document.querySelectorAll("#list .item").forEach(div => div.classList.remove("hidden"));
+  });
+
+  list.addEventListener("input", e => {
+    if (e.target.tagName === "INPUT") {
+      const code = e.target.dataset.code;
+      const value = e.target.value;
+      sessionValues[code] = value;
+      localStorage.setItem("qty_" + code, value);
+
+      const raw = value.replace(',', '.').trim();
+      let actual = NaN;
+
+      try {
+        let safeRaw = raw;
+        if (/[\+\-\*\/]$/.test(safeRaw)) {
+          safeRaw = safeRaw.slice(0, -1);
+        }
+        if (safeRaw) {
+          actual = Function("return " + safeRaw)();
+        }
+      } catch {
+        actual = NaN;
+      }
+
+      const item = allItems.find(i => i.code === code);
+      const card = e.target.closest(".item");
+      card.classList.remove("match", "missing", "excess");
+
+      if (!value) {
+      } else if (!isNaN(actual)) {
+        if (actual === item.docQty) {
+          card.classList.add("match");
+        } else if (actual < item.docQty) {
+          card.classList.add("missing");
+        } else if (actual > item.docQty) {
+          card.classList.add("excess");
+        }
+      }
+
+      updateSummary(allItems);
+      autosave();
+    }
+  });
+
+  let startTime = new Date();
+
+  function exportPDF() {
     autosave();
-  }
-});
+    const exportArea = document.getElementById("export-area");
+    exportArea.innerHTML = "";
+    exportArea.style.display = "block";
+    exportArea.style.fontFamily = "Arial, sans-serif";
+    window.scrollTo(0, 0);
 
+    let totalPlus = 0, totalMinus = 0;
+    const sortedItems = [...allItems].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 
-
-
-  // Экспорт PDF
- // глобальная переменная для фиксации времени загрузки локалки
-
-let startTime = new Date();
-
-function exportPDF() {
-  autosave();
-  const exportArea = document.getElementById("export-area");
-  exportArea.innerHTML = ""; 
-  exportArea.style.display = "block";
-  exportArea.style.fontFamily = "Arial, sans-serif";
-  window.scrollTo(0, 0);
-
-  let totalPlus = 0, totalMinus = 0;
-
-  // сортировка по алфавиту
-  const sortedItems = [...allItems].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-
-  // ввод данных
-  const filename = prompt("Введите имя файла", "RecountPro.pdf");
-  if (!filename) {
-    exportArea.style.display = "none";
-    return;
-  }
-  const groupName = prompt("Введите название группы", "");
-  const countedBy = prompt("Кто считал?", "");
-
-  // фиксируем время окончания
-  const endTime = new Date();
-
-  // форматируем дату и время
-  const formattedDate = endTime.toLocaleDateString("ru-RU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
-  const formatTime = d => d.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"});
-  const startStr = formatTime(startTime);
-  const endStr = formatTime(endTime);
-
-  // заголовок
-  const title = document.createElement("div");
-  title.style.textAlign = "center";
-  title.style.fontSize = "10px";
-  title.style.marginBottom = "4px";
-  title.innerText = "Акт контрольно-ревизионной проверки по количеству и качеству";
-  exportArea.appendChild(title);
-
-  const dateLine = document.createElement("div");
-  dateLine.style.textAlign = "center";
-  dateLine.style.fontSize = "12px";
-  dateLine.style.marginBottom = "10px";
-  dateLine.innerText = formattedDate;
-  exportArea.appendChild(dateLine);
-
-  // верхняя строка
-  const topRow = document.createElement("div");
-  topRow.style.display = "flex";
-  topRow.style.justifyContent = "space-between";
-  topRow.style.alignItems = "flex-start";
-  topRow.style.marginBottom = "10px";
-
-  const leftBlock = document.createElement("div");
-  leftBlock.style.textAlign = "left";
-  leftBlock.style.fontSize = "12px";
-  leftBlock.innerHTML = `Итог:<br>–0 ₽<br>+0 ₽`;
-
-  const rightBlock = document.createElement("div");
-  rightBlock.style.textAlign = "right";
-  rightBlock.style.fontSize = "12px";
-  rightBlock.innerHTML = `
-    Считал: ${countedBy || ""}<br>
-    <span style="display:inline-block; border-bottom:1px solid #000; width:300px;"></span><br>
-    <span style="display:inline-block; border-bottom:1px solid #000; width:300px;"></span>
-  `;
-
-  topRow.appendChild(leftBlock);
-  topRow.appendChild(rightBlock);
-  exportArea.appendChild(topRow);
-
-  // таблица
-  const table = document.createElement("table");
-  table.style.borderCollapse = "collapse";
-  table.style.width = "100%";
-  table.style.fontSize = "10px";
-  table.style.pageBreakInside = "avoid";
-
-  const thead = document.createElement("thead");
-  thead.style.pageBreakInside = "avoid";
-  thead.innerHTML = `
-    <tr>
-      <th colspan="8" style="border:1px solid #444; padding:4px; text-align:center; font-size:12px; font-weight:bold;">
-        ${groupName || ""}
-      </th>
-    </tr>
-    <tr>
-      <th style="border:1px solid #444; padding:2px; width:28px; text-align:center;">№</th>
-      <th style="border:1px solid #444; padding:2px; width:60px;">Артикул</th>
-      <th style="border:1px solid #444; padding:2px;">Название</th>
-      <th style="border:1px solid #444; padding:2px; width:40px;">Ед.</th>
-      <th style="border:1px solid #444; padding:2px; width:45px; text-align:right;">Цена</th>
-      <th style="border:1px solid #444; padding:2px; width:45px; text-align:right;">Остаток</th>
-      <th style="border:1px solid #444; padding:2px; width:120px; text-align:right;">Факт</th>
-      <th style="border:1px solid #444; padding:2px; width:55px; text-align:right;">Разн.</th>
-    </tr>
-  `;
-  table.appendChild(thead);
-
-  const tbody = document.createElement("tbody");
-  tbody.style.pageBreakInside = "avoid";
-  let index = 1;
-
-  // Форматирование разницы: пустая ячейка для нуля, +/− для ненулевых
-  function formatDiffCell(diff) {
-    const n = Number(diff);
-    const EPS = 1e-9;
-    if (!isFinite(n) || Math.abs(n) <= EPS) return ''; // пустая ячейка вместо "0"
-    // Сохраняем целочисленный вид, иначе показываем с двумя знаками
-    const s = (Math.abs(n % 1) < EPS) ? String(n) : String(Number(n.toFixed(2)));
-    return (n > 0 ? '+' : '') + s;
-  }
-
-  sortedItems.forEach(item => {
-    const input = document.querySelector(`input[data-code="${item.code}"]`);
-    const raw = input ? input.value.trim() : "";
-    let actual = 0;
-
-    try {
-      let safe = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
-      if (/[\+\-\*\/]$/.test(safe)) {
-        safe = safe.slice(0, -1);
-      }
-      if (safe) {
-        actual = Function(`"use strict"; return (${safe})`)() || 0;
-      }
-    } catch {
-      actual = 0;
+    const filename = prompt("Введите имя файла", "RecountPro.pdf");
+    if (!filename) {
+      exportArea.style.display = "none";
+      return;
     }
+    const groupName = prompt("Введите название группы", "");
+    const countedBy = prompt("Кто считал?", "");
 
-    const delta = actual - item.docQty;
-    const deltaStr = formatDiffCell(delta);
+    const endTime = new Date();
+    const formattedDate = endTime.toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    const formatTime = d => d.toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"});
+    const startStr = formatTime(startTime);
+    const endStr = formatTime(endTime);
 
-    if (delta > 0) totalPlus += delta * item.price;
-    else if (delta < 0) totalMinus += Math.abs(delta) * item.price;
+    const title = document.createElement("div");
+    title.style.textAlign = "center";
+    title.style.fontSize = "10px";
+    title.style.marginBottom = "4px";
+    title.innerText = "Акт контрольно-ревизионной проверки по количеству и качеству";
+    exportArea.appendChild(title);
 
-    const row = document.createElement("tr");
-    row.style.pageBreakInside = "avoid";
-    row.innerHTML = `
-      <td style="border:1px solid #444; padding:2px; text-align:center;">${index}</td>
-      <td style="border:1px solid #444; padding:2px;">${item.code}</td>
-      <td style="border:1px solid #444; padding:2px; font-size:9px;">${item.name}</td>
-      <td style="border:1px solid #444; padding:2px;">${item.unit}</td>
-      <td style="border:1px solid #444; padding:2px; text-align:right;">${item.price.toFixed(2)}</td>
-      <td style="border:1px solid #444; padding:2px; text-align:right;">${item.docQty}</td>
-      <td style="border:1px solid #444; padding:2px; text-align:right;">${raw}</td>
-      <td style="border:1px solid #444; padding:2px; text-align:right;">${deltaStr}</td>
+    const dateLine = document.createElement("div");
+    dateLine.style.textAlign = "center";
+    dateLine.style.fontSize = "12px";
+    dateLine.style.marginBottom = "10px";
+    dateLine.innerText = formattedDate;
+    exportArea.appendChild(dateLine);
+
+    const topRow = document.createElement("div");
+    topRow.style.display = "flex";
+    topRow.style.justifyContent = "space-between";
+    topRow.style.alignItems = "flex-start";
+    topRow.style.marginBottom = "10px";
+
+    const leftBlock = document.createElement("div");
+    leftBlock.style.textAlign = "left";
+    leftBlock.style.fontSize = "12px";
+    leftBlock.innerHTML = `Итог:<br>–0 ₽<br>+0 ₽`;
+
+    const rightBlock = document.createElement("div");
+    rightBlock.style.textAlign = "right";
+    rightBlock.style.fontSize = "12px";
+    rightBlock.innerHTML = `
+      Считал: ${countedBy || ""}<br>
+      <span style="display:inline-block; border-bottom:1px solid #000; width:300px;"></span><br>
+      <span style="display:inline-block; border-bottom:1px solid #000; width:300px;"></span>
     `;
-    tbody.appendChild(row);
-    index++;
-  });
 
-  table.appendChild(tbody);
-  exportArea.appendChild(table);
+    topRow.appendChild(leftBlock);
+    topRow.appendChild(rightBlock);
+    exportArea.appendChild(topRow);
 
-  // итоги
-  leftBlock.innerHTML = `
-    Итог:<br>
-    –${totalMinus.toFixed(2)} ₽<br>
-    +${totalPlus.toFixed(2)} ₽
-  `;
+    const table = document.createElement("table");
+    table.style.borderCollapse = "collapse";
+    table.style.width = "100%";
+    table.style.fontSize = "10px";
+    table.style.pageBreakInside = "avoid";
 
-
-  // подпись снизу
-  const footer = document.createElement("div");
-  footer.style.textAlign = "right";
-  footer.style.fontSize = "8px";
-  footer.style.marginTop = "5px";
-  footer.innerText = `Время пересчёта: с ${startStr} по ${endStr}`;
-  exportArea.appendChild(footer);
-
-
-  
-    // блок подписей (3 строки, подписи под линиями, уменьшенные отступы)
-  const signBlock = document.createElement("table");
-  signBlock.style.width = "100%";
-  signBlock.style.borderCollapse = "collapse";
-  signBlock.style.fontSize = "10px";
-  signBlock.style.marginTop = "10px"; // меньше отступ сверху
-
-  signBlock.innerHTML = `
-    <tr>
-      <td style="border-bottom:1px solid #000; height:20px; width:33%; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; width:33%; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; width:33%; text-align:center;"></td>
-    </tr>
-    <tr>
-      <td style="font-size:8px; text-align:center;">Должность</td>
-      <td style="font-size:8px; text-align:center;">Подпись</td>
-      <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
-    </tr>
-    <tr>
-      <td style="border-bottom:1px solid #000; height:20px; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; text-align:center;"></td>
-    </tr>
-    <tr>
-      <td style="font-size:8px; text-align:center;">Должность</td>
-      <td style="font-size:8px; text-align:center;">Подпись</td>
-      <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
-    </tr>
-    <tr>
-      <td style="border-bottom:1px solid #000; height:20px; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; text-align:center;"></td>
-      <td style="border-bottom:1px solid #000; text-align:center;"></td>
-    </tr>
-    <tr>
-      <td style="font-size:8px; text-align:center;">Должность</td>
-      <td style="font-size:8px; text-align:center;">Подпись</td>
-      <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
-    </tr>
-  `;
-  exportArea.appendChild(signBlock);
- 
-
-  // экспорт
-  const opt = {
-    margin: 0.2,
-    filename,
-    image: { type: 'jpeg', quality: 0.95 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all'] }
-  };
-
-  html2pdf().set(opt).from(exportArea).save().then(() => {
-    exportArea.style.display = "none";
-  });
-}
-  // Итоговое окно (все позиции + цветовая индикация)
-function showSummaryModal() {
-  const rows = allItems.map(item => {
-    const input = document.querySelector(`input[data-code="${item.code}"]`);
-    const raw = (input ? input.value.trim() : (sessionValues[item.code] || "")).trim();
-
-    // actual должен быть 0 при пустом/невалидном факте — чтобы разница считалась (0 - docQty)
-    let actual = 0;
-
-    try {
-      let safeRaw = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
-
-      // если строка оканчивается на оператор (+ - * /), убираем его
-      if (/[\+\-\*\/]$/.test(safeRaw)) {
-        safeRaw = safeRaw.slice(0, -1);
-      }
-
-      if (safeRaw) {
-        actual = Function(`"use strict"; return (${safeRaw})`)() || 0;
-      }
-    } catch {
-      actual = 0;
-    }
-
-    // разницу считаем всегда: даже если факт пустой → 0 - docQty
-    const delta = actual - item.docQty;
-
-    // цвет и знак для разницы
-    const color = delta > 0 ? "green" : (delta < 0 ? "red" : "gray");
-    const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
-
-    // в колонке «Факт» показываем пусто, если поле факта пустое; иначе — посчитанное значение
-    const factCell = raw !== "" ? actual : "";
-
-    return `
+    const thead = document.createElement("thead");
+    thead.style.pageBreakInside = "avoid";
+    thead.innerHTML = `
       <tr>
-        <td style="border:1px solid #ccc; padding:4px;">${item.code}</td>
-        <td style="border:1px solid #ccc; padding:4px;">${item.name}</td>
-        <td style="border:1px solid #ccc; padding:4px;">${item.docQty}</td>
-        <td style="border:1px solid #ccc; padding:4px;">${factCell}</td>
-        <td style="border:1px solid #ccc; padding:4px; color:${color};">${deltaStr}</td>
+        <th colspan="8" style="border:1px solid #444; padding:4px; text-align:center; font-size:12px; font-weight:bold;">
+          ${groupName || ""}
+        </th>
+      </tr>
+      <tr>
+        <th style="border:1px solid #444; padding:2px; width:28px; text-align:center;">№</th>
+        <th style="border:1px solid #444; padding:2px; width:60px;">Артикул</th>
+        <th style="border:1px solid #444; padding:2px;">Название</th>
+        <th style="border:1px solid #444; padding:2px; width:40px;">Ед.</th>
+        <th style="border:1px solid #444; padding:2px; width:45px; text-align:right;">Цена</th>
+        <th style="border:1px solid #444; padding:2px; width:45px; text-align:right;">Остаток</th>
+        <th style="border:1px solid #444; padding:2px; width:120px; text-align:right;">Факт</th>
+        <th style="border:1px solid #444; padding:2px; width:55px; text-align:right;">Разн.</th>
       </tr>
     `;
-  });
+    table.appendChild(thead);
 
-  const html = `
-    <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
-      <thead style="position:sticky; top:0; background:#fff; z-index:1;">
-        <tr style="background:#f3f4f6;">
-          <th style="border:1px solid #ccc; padding:4px;">Артикул</th>
-          <th style="border:1px solid #ccc; padding:4px;">Название</th>
-          <th style="border:1px solid #ccc; padding:4px;">Документы</th>
-          <th style="border:1px solid #ccc; padding:4px;">Факт</th>
-          <th style="border:1px solid #ccc; padding:4px;">Δ</th>
+    const tbody = document.createElement("tbody");
+    tbody.style.pageBreakInside = "avoid";
+    let index = 1;
+
+    function formatDiffCell(diff) {
+      const n = Number(diff);
+      const EPS = 1e-9;
+      if (!isFinite(n) || Math.abs(n) <= EPS) return '';
+      const s = (Math.abs(n % 1) < EPS) ? String(n) : String(Number(n.toFixed(2)));
+      return (n > 0 ? '+' : '') + s;
+    }
+
+    sortedItems.forEach(item => {
+      const input = document.querySelector(`input[data-code="${item.code}"]`);
+      const raw = input ? input.value.trim() : "";
+      let actual = 0;
+
+      try {
+        let safe = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
+        if (/[\+\-\*\/]$/.test(safe)) {
+          safe = safe.slice(0, -1);
+        }
+        if (safe) {
+          actual = Function(`"use strict"; return (${safe})`)() || 0;
+        }
+      } catch {
+        actual = 0;
+      }
+
+      const delta = actual - item.docQty;
+      const deltaStr = formatDiffCell(delta);
+
+      if (delta > 0) totalPlus += delta * item.price;
+      else if (delta < 0) totalMinus += Math.abs(delta) * item.price;
+
+      const row = document.createElement("tr");
+      row.style.pageBreakInside = "avoid";
+      row.innerHTML = `
+        <td style="border:1px solid #444; padding:2px; text-align:center;">${index}</td>
+        <td style="border:1px solid #444; padding:2px;">${item.code}</td>
+        <td style="border:1px solid #444; padding:2px; font-size:9px;">${item.name}</td>
+        <td style="border:1px solid #444; padding:2px;">${item.unit}</td>
+        <td style="border:1px solid #444; padding:2px; text-align:right;">${item.price.toFixed(2)}</td>
+        <td style="border:1px solid #444; padding:2px; text-align:right;">${item.docQty}</td>
+        <td style="border:1px solid #444; padding:2px; text-align:right;">${raw}</td>
+        <td style="border:1px solid #444; padding:2px; text-align:right;">${deltaStr}</td>
+      `;
+      tbody.appendChild(row);
+      index++;
+    });
+
+    table.appendChild(tbody);
+    exportArea.appendChild(table);
+
+    leftBlock.innerHTML = `
+      Итог:<br>
+      –${totalMinus.toFixed(2)} ₽<br>
+      +${totalPlus.toFixed(2)} ₽
+    `;
+
+    const footer = document.createElement("div");
+    footer.style.textAlign = "right";
+    footer.style.fontSize = "8px";
+    footer.style.marginTop = "5px";
+    footer.innerText = `Время пересчёта: с ${startStr} по ${endStr}`;
+    exportArea.appendChild(footer);
+
+    const signBlock = document.createElement("table");
+    signBlock.style.width = "100%";
+    signBlock.style.borderCollapse = "collapse";
+    signBlock.style.fontSize = "10px";
+    signBlock.style.marginTop = "10px";
+
+    signBlock.innerHTML = `
+      <tr>
+        <td style="border-bottom:1px solid #000; height:20px; width:33%; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; width:33%; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; width:33%; text-align:center;"></td>
+      </tr>
+      <tr>
+        <td style="font-size:8px; text-align:center;">Должность</td>
+        <td style="font-size:8px; text-align:center;">Подпись</td>
+        <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
+      </tr>
+      <tr>
+        <td style="border-bottom:1px solid #000; height:20px; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; text-align:center;"></td>
+      </tr>
+      <tr>
+        <td style="font-size:8px; text-align:center;">Должность</td>
+        <td style="font-size:8px; text-align:center;">Подпись</td>
+        <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
+      </tr>
+      <tr>
+        <td style="border-bottom:1px solid #000; height:20px; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; text-align:center;"></td>
+        <td style="border-bottom:1px solid #000; text-align:center;"></td>
+      </tr>
+      <tr>
+        <td style="font-size:8px; text-align:center;">Должность</td>
+        <td style="font-size:8px; text-align:center;">Подпись</td>
+        <td style="font-size:8px; text-align:center;">Расшифровка подписи</td>
+      </tr>
+    `;
+    exportArea.appendChild(signBlock);
+
+    const opt = {
+      margin: 0.2,
+      filename,
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all'] }
+    };
+
+    html2pdf().set(opt).from(exportArea).save().then(() => {
+      exportArea.style.display = "none";
+    });
+  }
+
+  function showSummaryModal() {
+    const rows = allItems.map(item => {
+      const input = document.querySelector(`input[data-code="${item.code}"]`);
+      const raw = (input ? input.value.trim() : (sessionValues[item.code] || "")).trim();
+      let actual = 0;
+
+      try {
+        let safeRaw = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
+        if (/[\+\-\*\/]$/.test(safeRaw)) {
+          safeRaw = safeRaw.slice(0, -1);
+        }
+        if (safeRaw) {
+          actual = Function(`"use strict"; return (${safeRaw})`)() || 0;
+        }
+      } catch {
+        actual = 0;
+      }
+
+      const delta = actual - item.docQty;
+      const color = delta > 0 ? "green" : (delta < 0 ? "red" : "gray");
+      const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+      const factCell = raw !== "" ? actual : "";
+
+      return `
+        <tr>
+          <td style="border:1px solid #ccc; padding:4px;">${item.code}</td>
+          <td style="border:1px solid #ccc; padding:4px;">${item.name}</td>
+          <td style="border:1px solid #ccc; padding:4px;">${item.docQty}</td>
+          <td style="border:1px solid #ccc; padding:4px;">${factCell}</td>
+          <td style="border:1px solid #ccc; padding:4px; color:${color};">${deltaStr}</td>
         </tr>
-      </thead>
-      <tbody>${rows.join("")}</tbody>
-    </table>
-  `;
+      `;
+    });
 
-  document.getElementById("modal-content").innerHTML = html;
-  document.getElementById("modal").style.display = "flex";
-}
+    const html = `
+      <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+        <thead style="position:sticky; top:0; background:#fff; z-index:1;">
+          <tr style="background:#f3f4f6;">
+            <th style="border:1px solid #ccc; padding:4px;">Артикул</th>
+            <th style="border:1px solid #ccc; padding:4px;">Название</th>
+            <th style="border:1px solid #ccc; padding:4px;">Документы</th>
+            <th style="border:1px solid #ccc; padding:4px;">Факт</th>
+            <th style="border:1px solid #ccc; padding:4px;">Δ</th>
+          </tr>
+        </thead>
+        <tbody>${rows.join("")}</tbody>
+      </table>
+    `;
 
+    document.getElementById("modal-content").innerHTML = html;
+    document.getElementById("modal").style.display = "flex";
+  }
 
-  // Меню
   document.getElementById("menu-toggle").addEventListener("click", () => {
     const menu = document.getElementById("menu-actions");
     menu.style.display = menu.style.display === "flex" ? "none" : "flex";
   });
 
-  // Загрузка PDF
   document.getElementById("upload").addEventListener("change", async e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1292,45 +1144,34 @@ function showSummaryModal() {
     autosave();
   });
 
-  // Очистка пересчёта
- function clearRecount() {
-  if (confirm("Очистить пересчёт?")) {
-    // определяем ID текущей локалки (если есть)
-    const currentLocalkaId = (window.localkaData && window.localkaData.docId)
-      ? window.localkaData.docId
-      : "loc_" + new Date().toISOString().slice(0,10);
+  function clearRecount() {
+    if (confirm("Очистить пересчёт?")) {
+      const currentLocalkaId = (window.localkaData && window.localkaData.docId)
+        ? window.localkaData.docId
+        : "loc_" + new Date().toISOString().slice(0,10);
 
-    const sessionKey = "autosave_session_" + currentLocalkaId;
+      const sessionKey = "autosave_session_" + currentLocalkaId;
+      localStorage.removeItem(sessionKey);
 
-    // 1) удаляем автосессию
-    localStorage.removeItem(sessionKey);
+      if (Array.isArray(allItems) && allItems.length > 0) {
+        allItems.forEach(item => {
+          if (item && item.code) {
+            localStorage.removeItem("qty_" + item.code);
+          }
+        });
+      }
 
-    // 2) удаляем все qty_* значения для текущих товаров
-    if (Array.isArray(allItems) && allItems.length > 0) {
-      allItems.forEach(item => {
-        if (item && item.code) {
-          localStorage.removeItem("qty_" + item.code);
-        }
-      });
+      allItems = [];
+      sessionValues = {};
+      list.innerHTML = '';
+      updateSummary([]);
     }
-
-    // 3) сбрасываем состояние в памяти
-    allItems = [];
-    sessionValues = {};
-
-    // 4) чистим интерфейс
-    list.innerHTML = '';
-    updateSummary([]);
   }
-}
 
-
-  // Сессии
   function saveSession() {
     const name = prompt("Введите имя сессии");
     if (!name) return;
 
-    // Собираем актуальные значения из всех инпутов
     document.querySelectorAll('input[data-code]').forEach(input => {
       sessionValues[input.dataset.code] = input.value;
     });
@@ -1393,6 +1234,7 @@ function showSummaryModal() {
     }
     openSessionModal();
   }
+
   // 🔦 Фонарик
   let flashlightStream = null;
   let flashlightTrack = null;
@@ -1425,671 +1267,619 @@ function showSummaryModal() {
 
   document.getElementById("flashlight-btn").addEventListener("click", toggleFlashlight);
 
-// 🌌 Анимация фона (звёзды + кометы + клики)
-const canvas = document.getElementById("bg");
-const ctx = canvas.getContext("2d");
+  // 🌌 Анимация фона
+  const canvas = document.getElementById("bg");
+  const ctx = canvas.getContext("2d");
 
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-
-// --- Современный неоновый фон ---
-let t = 0;
-
-function animate() {
-  t += 0.005;
-
-  const w = canvas.width;
-  const h = canvas.height;
-
-  const g = ctx.createLinearGradient(
-    0, 0,
-    w * Math.sin(t), h * Math.cos(t * 0.7)
-  );
-
-  g.addColorStop(0, `hsl(${(t * 40) % 360}, 80%, 55%)`);
-  g.addColorStop(1, `hsl(${(t * 40 + 120) % 360}, 80%, 45%)`);
-
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
-  requestAnimationFrame(animate);
-}
-
-animate();
-
-  // Голосовой поиск для поля #search с предобработкой, фуззи-поиском и авто-заменой
-(function() {
-  const searchInput = document.getElementById('search');
-  const voiceBtn = document.getElementById('voice-search-btn');
-
-  // Если элемент поиска отсутствует — ничего не делаем
-  if (!searchInput) return;
-
-  // Поддержка SpeechRecognition (включая префикс webkit)
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition || !voiceBtn) {
-    if (voiceBtn) voiceBtn.style.display = 'none';
-    return;
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
   }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
 
-  // ------------------ Утилиты и предобработка ------------------
-  const NUMBER_WORDS = {
-    "ноль":"0","один":"1","два":"2","три":"3","четыре":"4","пять":"5",
-    "шесть":"6","семь":"7","восемь":"8","девять":"9","десять":"10",
-    "одна":"1","две":"2","третий":"3","первый":"1","второй":"2"
-  };
-
-  function preprocessFinalText(s) {
-    if (!s) return "";
-    let t = String(s).toLowerCase().trim();
-
-    // заменяем слова‑числительные на цифры
-    t = t.replace(/\b([а-яё]+)\b/gi, (m) => {
-      const w = m.toLowerCase();
-      return NUMBER_WORDS[w] !== undefined ? NUMBER_WORDS[w] : m;
-    });
-
-    // удаляем служебные слова, которые мешают поиску
-    t = t.replace(/\b(шт|штук|бут|бутылка|бутылки|бутылок|упак|упаковка|литр|л)\b/gi, ' ');
-
-    // убираем лишние символы, схлопываем пробелы
-    t = t.replace(/[^0-9a-zа-яё\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-
-    return t;
+  let t = 0;
+  function animate() {
+    t += 0.005;
+    const w = canvas.width;
+    const h = canvas.height;
+    const g = ctx.createLinearGradient(
+      0, 0,
+      w * Math.sin(t), h * Math.cos(t * 0.7)
+    );
+    g.addColorStop(0, `hsl(${(t * 40) % 360}, 80%, 55%)`);
+    g.addColorStop(1, `hsl(${(t * 40 + 120) % 360}, 80%, 45%)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    requestAnimationFrame(animate);
   }
+  animate();
 
-  function normForCompare(s) {
-    return String(s || '')
-      .toLowerCase()
-      .replace(/ё/g, 'е')
-      .replace(/[^a-z0-9а-яё]/gi, '')
-      .trim();
-  }
+  // Голосовой поиск
+  (function() {
+    const searchInput = document.getElementById('search');
+    const voiceBtn = document.getElementById('voice-search-btn');
+    if (!searchInput) return;
 
-  // Левенштейн
-  function levenshtein(a, b) {
-    a = String(a); b = String(b);
-    if (a === b) return 0;
-    const al = a.length, bl = b.length;
-    if (al === 0) return bl;
-    if (bl === 0) return al;
-    const v0 = new Array(bl + 1), v1 = new Array(bl + 1);
-    for (let j = 0; j <= bl; j++) v0[j] = j;
-    for (let i = 0; i < al; i++) {
-      v1[0] = i + 1;
-      for (let j = 0; j < bl; j++) {
-        const cost = a[i] === b[j] ? 0 : 1;
-        v1[j + 1] = Math.min(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
-      }
-      for (let j = 0; j <= bl; j++) v0[j] = v1[j];
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition || !voiceBtn) {
+      if (voiceBtn) voiceBtn.style.display = 'none';
+      return;
     }
-    return v1[bl];
-  }
 
-  function similarityScore(a, b) {
-    a = String(a || '');
-    b = String(b || '');
-    a = a.toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
-    b = b.toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
-    if (!a || !b) return 0;
-    const dist = levenshtein(a, b);
-    const maxLen = Math.max(a.length, b.length);
-    return Math.max(0, 1 - dist / maxLen);
-  }
+    const NUMBER_WORDS = {
+      "ноль":"0","один":"1","два":"2","три":"3","четыре":"4","пять":"5",
+      "шесть":"6","семь":"7","восемь":"8","девять":"9","десять":"10",
+      "одна":"1","две":"2","третий":"3","первый":"1","второй":"2"
+    };
 
-  function findClosestMatches(query, items, limit = 6) {
-    const qRaw = preprocessFinalText(query);
-    if (!qRaw) return [];
-    const qTokens = qRaw.split(/\s+/).filter(Boolean);
-
-    // Вспомогательные преобразования для устойчивости к ошибкам ASR
-    function stripVowels(s) {
-      return String(s || '').toLowerCase().replace(/[аеёиоуыэюя]/g, '');
-    }
-    function oToA(s) {
-      return String(s || '').toLowerCase().replace(/о/g, 'а');
-    }
-    // Фонетическая нормализация: сводим созвучные/озвончённые-приглушённые пары к одной форме
-    function phoneticNormalize(s) {
-      if (!s) return s;
-      let t = String(s).toLowerCase();
-      // Убираем диакритику и лишние символы
-      t = t.replace(/ё/g, 'е');
-      // пары: (в,ф), (б,п), (г,к), (д,т), (з,с), (ж,ш), (ч,щ)
-      t = t.replace(/[ф]/g, 'в');
-      t = t.replace(/[п]/g, 'б');
-      t = t.replace(/[к]/g, 'г');
-      t = t.replace(/[т]/g, 'д');
-      t = t.replace(/[с]/g, 'з');
-      t = t.replace(/[ш]/g, 'ж');
-      t = t.replace(/[щ]/g, 'ч');
-      // иногда путают 'в' и 'ф' в конце слова — уже учтено
-      // схлопываем пробелы и неалфавит
-      t = t.replace(/[^а-я0-9]/g, '');
+    function preprocessFinalText(s) {
+      if (!s) return "";
+      let t = String(s).toLowerCase().trim();
+      t = t.replace(/([а-яё]+)/gi, (m) => {
+        const w = m.toLowerCase();
+        return NUMBER_WORDS[w] !== undefined ? NUMBER_WORDS[w] : m;
+      });
+      t = t.replace(/(шт|штук|бут|бутылка|бутылки|бутылок|упак|упаковка|литр|л)/gi, ' ');
+      t = t.replace(/[^0-9a-zа-яё\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
       return t;
     }
 
-    // Простая локальная транслитерация латиницы в кириллицу (только если в запросе латиница)
-    // НЕ выполняем обратную транслитерацию (кириллица -> латиница) нигде
-    function latinToCyrillicLocal(s) {
-      if (!s) return s;
-      let t = String(s).toLowerCase().trim();
-      if (!/[a-z]/i.test(t)) return t;
-      const map = [
-        ['shch','щ'], ['sch','щ'], ['yo','ё'], ['yu','ю'], ['ya','я'],
-        ['zh','ж'], ['kh','х'], ['ch','ч'], ['sh','ш'], ['ts','ц'],
-        ['ye','е'], ['yi','й'],
-        ['a','а'], ['b','б'], ['c','к'], ['d','д'], ['e','е'], ['f','ф'],
-        ['g','г'], ['h','х'], ['i','и'], ['j','й'], ['k','к'], ['l','л'],
-        ['m','м'], ['n','н'], ['o','о'], ['p','п'], ['q','к'], ['r','р'],
-        ['s','с'], ['t','т'], ['u','у'], ['v','в'], ['w','в'], ['x','кс'],
-        ['y','й'], ['z','з']
-      ];
-      t = t.replace(/[^a-z0-9\s\.\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-      for (const [k, v] of map) {
-        const re = new RegExp(k, 'gi');
-        t = t.replace(re, v);
-      }
-      return t.replace(/\s+/g, ' ').trim();
+    function normForCompare(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[^a-z0-9а-яё]/gi, '')
+        .trim();
     }
 
-    const qLatin = /[a-z]/i.test(qRaw);
-    const qCyrFromLatin = qLatin ? latinToCyrillicLocal(qRaw) : null;
-    const qNoVowels = stripVowels(qRaw);
-    const qOtoA = oToA(qRaw);
-    const qNoVowelsCyr = qCyrFromLatin ? stripVowels(qCyrFromLatin) : null;
-    const qOtoACyr = qCyrFromLatin ? oToA(qCyrFromLatin) : null;
-    const qPhonetic = phoneticNormalize(qRaw);
-    const qPhoneticCyr = qCyrFromLatin ? phoneticNormalize(qCyrFromLatin) : null;
+    function levenshtein(a, b) {
+      a = String(a); b = String(b);
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (al === 0) return bl;
+      if (bl === 0) return al;
+      const v0 = new Array(bl + 1), v1 = new Array(bl + 1);
+      for (let j = 0; j <= bl; j++) v0[j] = j;
+      for (let i = 0; i < al; i++) {
+        v1[0] = i + 1;
+        for (let j = 0; j < bl; j++) {
+          const cost = a[i] === b[j] ? 0 : 1;
+          v1[j + 1] = Math.min(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
+        }
+        for (let j = 0; j <= bl; j++) v0[j] = v1[j];
+      }
+      return v1[bl];
+    }
 
-    const results = (items || []).map(item => {
-      const name = String(item.name || '');
-      const code = String(item.code || '');
-      const nameNorm = normForCompare(name);
-      const codeNorm = normForCompare(code);
+    function similarityScore(a, b) {
+      a = String(a || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
+      b = String(b || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
+      if (!a || !b) return 0;
+      const dist = levenshtein(a, b);
+      const maxLen = Math.max(a.length, b.length);
+      return Math.max(0, 1 - dist / maxLen);
+    }
 
-      const nameTokens = preprocessFinalText(name).split(/\s+/).filter(Boolean);
+    function findClosestMatches(query, items, limit = 6) {
+      const qRaw = preprocessFinalText(query);
+      if (!qRaw) return [];
+      const qTokens = qRaw.split(/\s+/).filter(Boolean);
 
-      // token overlap (учитываем и транслит-версию запроса)
-      let tokenMatches = 0;
-      qTokens.forEach(t => {
-        if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches++;
-        if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.8;
-      });
-      if (qCyrFromLatin) {
-        const qTokensCyr = qCyrFromLatin.split(/\s+/).filter(Boolean);
-        qTokensCyr.forEach(t => {
-          if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches += 0.9;
-          if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.6;
+      function stripVowels(s) { return String(s || '').toLowerCase().replace(/[аеёиоуыэюя]/g, ''); }
+      function oToA(s) { return String(s || '').toLowerCase().replace(/о/g, 'а'); }
+      function phoneticNormalize(s) {
+        if (!s) return s;
+        let t = String(s).toLowerCase().replace(/ё/g, 'е');
+        t = t.replace(/[ф]/g, 'в').replace(/[п]/g, 'б').replace(/[к]/g, 'г')
+             .replace(/[т]/g, 'д').replace(/[с]/g, 'з').replace(/[ш]/g, 'ж').replace(/[щ]/g, 'ч');
+        return t.replace(/[^а-я0-9]/g, '');
+      }
+      function latinToCyrillicLocal(s) {
+        if (!s) return s;
+        let t = String(s).toLowerCase().trim();
+        if (!/[a-z]/i.test(t)) return t;
+        const map = [
+          ['shch','щ'], ['sch','щ'], ['yo','ё'], ['yu','ю'], ['ya','я'],
+          ['zh','ж'], ['kh','х'], ['ch','ч'], ['sh','ш'], ['ts','ц'],
+          ['ye','е'], ['yi','й'],
+          ['a','а'], ['b','б'], ['c','к'], ['d','д'], ['e','е'], ['f','ф'],
+          ['g','г'], ['h','х'], ['i','и'], ['j','й'], ['k','к'], ['l','л'],
+          ['m','м'], ['n','н'], ['o','о'], ['p','п'], ['q','к'], ['r','р'],
+          ['s','с'], ['t','т'], ['u','у'], ['v','в'], ['w','в'], ['x','кс'],
+          ['y','й'], ['z','з']
+        ];
+        t = t.replace(/[^a-z0-9\s\.\-]/gi, ' ').replace(/\s+/g, ' ').trim();
+        for (const [k, v] of map) {
+          t = t.replace(new RegExp(k, 'gi'), v);
+        }
+        return t.replace(/\s+/g, ' ').trim();
+      }
+
+      const qLatin = /[a-z]/i.test(qRaw);
+      const qCyrFromLatin = qLatin ? latinToCyrillicLocal(qRaw) : null;
+      const qNoVowels = stripVowels(qRaw);
+      const qOtoA = oToA(qRaw);
+      const qNoVowelsCyr = qCyrFromLatin ? stripVowels(qCyrFromLatin) : null;
+      const qOtoACyr = qCyrFromLatin ? oToA(qCyrFromLatin) : null;
+      const qPhonetic = phoneticNormalize(qRaw);
+      const qPhoneticCyr = qCyrFromLatin ? phoneticNormalize(qCyrFromLatin) : null;
+
+      const results = (items || []).map(item => {
+        const name = String(item.name || '');
+        const code = String(item.code || '');
+        const nameNorm = normForCompare(name);
+        const codeNorm = normForCompare(code);
+        const nameTokens = preprocessFinalText(name).split(/\s+/).filter(Boolean);
+
+        let tokenMatches = 0;
+        qTokens.forEach(t => {
+          if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches++;
+          if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.8;
         });
+        if (qCyrFromLatin) {
+          qCyrFromLatin.split(/\s+/).filter(Boolean).forEach(t => {
+            if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches += 0.9;
+            if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.6;
+          });
+        }
+        const tokenScore = tokenMatches / Math.max(qTokens.length, 1);
+
+        const compactQ = qRaw.replace(/\s+/g, '');
+        const compactQCyr = qCyrFromLatin ? qCyrFromLatin.replace(/\s+/g, '') : null;
+        const substrBonus = (nameNorm.includes(compactQ) || codeNorm.includes(compactQ) || (compactQCyr && nameNorm.includes(compactQCyr))) ? 0.25 : 0;
+
+        const simCandidates = [
+          similarityScore(qRaw, name),
+          similarityScore(qNoVowels, stripVowels(name)),
+          similarityScore(qOtoA, oToA(name))
+        ];
+        if (qCyrFromLatin) {
+          simCandidates.push(similarityScore(qCyrFromLatin, name));
+          simCandidates.push(similarityScore(qNoVowelsCyr, stripVowels(name)));
+          simCandidates.push(similarityScore(qOtoACyr, oToA(name)));
+        }
+        try {
+          simCandidates.push(similarityScore(qPhonetic, phoneticNormalize(name)));
+          if (qPhoneticCyr) simCandidates.push(similarityScore(qPhoneticCyr, phoneticNormalize(name)));
+        } catch (e) {}
+
+        const simName = Math.max(...simCandidates, 0);
+        const simCode = Math.max(similarityScore(qRaw, code), qCyrFromLatin ? similarityScore(qCyrFromLatin, code) : 0);
+
+        let numBonus = 0;
+        const qNumMatch = (qRaw + (qCyrFromLatin || '')).match(/(\d+)/);
+        if (qNumMatch) {
+          const qnum = qNumMatch[1];
+          if (String(item.name).includes(qnum) || String(item.code).includes(qnum)) numBonus = 0.35;
+        }
+
+        const score = Math.max(simName, simCode) * 0.55 + tokenScore * 0.30 + substrBonus + numBonus;
+        return { item, score };
+      });
+
+      return results
+        .filter(r => r.score > 0.12)
+        .sort((a,b) => b.score - a.score)
+        .slice(0, limit);
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+
+    let isRecording = false;
+
+    function setRecordingState(on) {
+      isRecording = !!on;
+      voiceBtn.setAttribute('aria-pressed', String(isRecording));
+      if (isRecording) {
+        voiceBtn.classList.add('recording');
+        voiceBtn.setAttribute('title', 'Говорите, запись идёт');
+      } else {
+        voiceBtn.classList.remove('recording');
+        voiceBtn.setAttribute('title', 'Голосовой поиск');
       }
-      const tokenScore = tokenMatches / Math.max(qTokens.length, 1);
+    }
 
-      // substring bonus (проверяем и компактную версию и транслит)
-      const compactQ = qRaw.replace(/\s+/g, '');
-      const compactQCyr = qCyrFromLatin ? qCyrFromLatin.replace(/\s+/g, '') : null;
-      const substrBonus = (nameNorm.includes(compactQ) || codeNorm.includes(compactQ) || (compactQCyr && nameNorm.includes(compactQCyr))) ? 0.25 : 0;
-
-      // similarity: обычная + варианты (без гласных, o->a, транслит)
-      const simCandidates = [];
-      simCandidates.push(similarityScore(qRaw, name));
-      if (qCyrFromLatin) simCandidates.push(similarityScore(qCyrFromLatin, name));
-      simCandidates.push(similarityScore(qNoVowels, stripVowels(name)));
-      if (qNoVowelsCyr) simCandidates.push(similarityScore(qNoVowelsCyr, stripVowels(name)));
-      simCandidates.push(similarityScore(qOtoA, oToA(name)));
-      if (qOtoACyr) simCandidates.push(similarityScore(qOtoACyr, oToA(name)));
-      // добавляем фонетическую похожесть (сводим созвучные буквы)
-      try {
-        simCandidates.push(similarityScore(qPhonetic, phoneticNormalize(name)));
-        if (qPhoneticCyr) simCandidates.push(similarityScore(qPhoneticCyr, phoneticNormalize(name)));
-      } catch (e) {
-        // ignore
+    voiceBtn.addEventListener('click', () => {
+      if (!isRecording) {
+        try {
+          recognition.start();
+          setRecordingState(true);
+        } catch (err) {
+          console.error('SpeechRecognition start error', err);
+          alert('Не удалось запустить голосовой ввод');
+        }
+      } else {
+        recognition.stop();
+        setRecordingState(false);
       }
-      const simName = Math.max(...simCandidates, 0);
-
-      const simCode = Math.max(similarityScore(qRaw, code), qCyrFromLatin ? similarityScore(qCyrFromLatin, code) : 0);
-
-      // numeric bonus
-      let numBonus = 0;
-      const qNumMatch = (qRaw + (qCyrFromLatin || '')).match(/\b(\d+)\b/);
-      if (qNumMatch) {
-        const qnum = qNumMatch[1];
-        if (String(item.name).includes(qnum) || String(item.code).includes(qnum)) numBonus = 0.35;
-      }
-
-      const score = Math.max(simName, simCode) * 0.55 + tokenScore * 0.30 + substrBonus + numBonus;
-
-      return { item, score, tokenScore, simName, simCode };
     });
 
-    const filtered = results
-      .filter(r => r.score > 0.12)
-      .sort((a,b) => b.score - a.score)
-      .slice(0, limit)
-      .map(r => ({ item: r.item, score: r.score }));
-
-    return filtered;
-  }
-
-  // ------------------ SpeechRecognition setup ------------------
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'ru-RU'; // Жёстко ставим русский язык для распознавания
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-  recognition.continuous = false;
-
-  let isRecording = false;
-
-  function setRecordingState(on) {
-    isRecording = !!on;
-    voiceBtn.setAttribute('aria-pressed', String(isRecording));
-    if (isRecording) {
-      voiceBtn.classList.add('recording');
-      voiceBtn.setAttribute('title', 'Говорите, запись идёт');
-    } else {
-      voiceBtn.classList.remove('recording');
-      voiceBtn.setAttribute('title', 'Голосовой поиск');
-    }
-  }
-
-  voiceBtn.addEventListener('click', () => {
-    if (!isRecording) {
-      try {
-        recognition.start();
-        setRecordingState(true);
-      } catch (err) {
-        console.error('SpeechRecognition start error', err);
-        alert('Не удалось запустить голосовой ввод');
+    recognition.addEventListener('result', (ev) => {
+      let interim = '';
+      let final = '';
+      for (let i = 0; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        if (res.isFinal) final += res[0].transcript;
+        else interim += res[0].transcript;
       }
-    } else {
-      recognition.stop();
+
+      const displayText = (final || interim).trim();
+      searchInput.value = displayText;
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+      if (!final || !final.trim()) return;
+
+      const finalText = final.trim();
+      const pre = preprocessFinalText(finalText);
+      const items = Array.isArray(allItems) ? allItems : [];
+      const normQuery = normForCompare(pre);
+      const exactMatches = items.filter(it => normForCompare(it.name || '') === normQuery);
+
+      if (exactMatches.length > 0) {
+        searchInput.value = finalText;
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        try {
+          if (typeof window.openItem === 'function') window.openItem(exactMatches[0]);
+          else if (typeof window.openFirstItemIfNeeded === 'function') window.openFirstItemIfNeeded([exactMatches[0]]);
+          else if (typeof window.renderItems === 'function') window.renderItems([exactMatches[0]]);
+        } catch (e) {}
+        return;
+      }
+
+      const matches = findClosestMatches(pre, items, 8);
+      if (!matches || matches.length === 0) return;
+
+      const best = matches[0];
+      if (best.score >= 0.35) {
+        searchInput.value = finalText;
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        try {
+          if (typeof window.openItem === 'function') window.openItem(best.item);
+          else if (typeof window.openFirstItemIfNeeded === 'function') window.openFirstItemIfNeeded([best.item]);
+          else if (typeof window.renderItems === 'function') window.renderItems([best.item]);
+        } catch (e) {}
+      }
+    });
+
+    recognition.addEventListener('end', () => setRecordingState(false));
+    recognition.addEventListener('error', (e) => {
       setRecordingState(false);
-    }
-  });
-
-  // Обработчик результатов: умная автозамена с подстановкой базового имени (чтобы не скрывать варианты)
-recognition.addEventListener('result', (ev) => {
-  let interim = '';
-  let final = '';
-  for (let i = 0; i < ev.results.length; i++) {
-    const res = ev.results[i];
-    if (res.isFinal) final += res[0].transcript;
-    else interim += res[0].transcript;
-  }
-
-  const displayText = (final || interim).trim();
-  // Показываем промежуточный/финальный текст пользователю
-  searchInput.value = displayText;
-  searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-  if (!final || !final.trim()) return;
-
-  const finalText = final.trim();
-  const pre = preprocessFinalText(finalText);
-
-  // 1) Проверяем точное совпадение (нормализованное)
-  const items = Array.isArray(allItems) ? allItems : [];
-  const normQuery = normForCompare(pre);
-  const exactMatches = items.filter(it => normForCompare(it.name || '') === normQuery);
-
-  if (exactMatches.length > 0) {
-    // Есть точное совпадение — НЕ подставляем полное имя в поле, оставляем то, что сказал пользователь,
-    // но открываем карточку (если есть функция openItem)
-    searchInput.value = finalText;
-    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-    try {
-      if (typeof window.openItem === 'function') {
-        window.openItem(exactMatches[0]);
-      } else if (typeof window.openFirstItemIfNeeded === 'function') {
-        window.openFirstItemIfNeeded([exactMatches[0]]);
-      } else if (typeof window.renderItems === 'function') {
-        window.renderItems([exactMatches[0]]);
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        alert('Доступ к микрофону запрещён. Разрешите доступ в настройках браузера.');
+      } else {
+        alert('Ошибка голосового ввода: ' + (e.error || 'unknown'));
       }
-    } catch (e) {
-      console.error('Error opening exact match item', e);
-    }
-    const box = document.getElementById('voice-suggestions');
-    if (box) box.style.display = 'none';
-    console.info(`Exact match for "${finalText}" → opened "${exactMatches[0].name}"`);
-    return;
-  }
+    });
 
-  // 2) Нет точного совпадения — ищем ближайшие совпадения
-  const matches = findClosestMatches(pre, items, 8);
-
-  if (!matches || matches.length === 0) {
-    // Ничего похожего не найдено — оставляем распознанный текст
-    searchInput.value = finalText;
-    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-    const box = document.getElementById('voice-suggestions');
-    if (box) box.style.display = 'none';
-    console.info(`No fuzzy matches for "${finalText}" — kept query.`);
-    return;
-  }
-
-  // 3) Если есть похожие — берём лучший и (НЕ подставляем полное имя) — открываем карточку по лучшему совпадению
-  const best = matches[0];
-
-  // Вспомогательная функция: извлечь базовое имя (удалить суффиксы/варианты)
-  function extractBaseName(name) {
-    if (!name) return name;
-    let s = String(name).trim();
-
-    // Удаляем части в скобках и после тире/двоеточия/слеша
-    s = s.replace(/\(.*?\)/g, ' ');
-    s = s.split(/[-–—:\/]/)[0];
-
-    // Удаляем слова-метки типа "карта", "версия", "выпуск", "часть", "№" и всё после них
-    s = s.replace(/\b(карта|версия|выпуск|часть|часть|номер|№|редакция|издание|версия)\b.*$/i, '');
-
-    // Удаляем конечные числа/романы (например "3", "III") в конце
-    s = s.replace(/\b[0-9ivx]+\s*$/i, '');
-
-    // Схлопываем пробелы и обрезаем
-    s = s.replace(/\s+/g, ' ').trim();
-
-    return s;
-  }
-
-  const baseName = extractBaseName(best.item.name || best.item.title || best.item.code || finalText);
-
-  // Порог, при котором считаем, что найденный лучший матч релевантен
-  const AUTO_BASENAME_THRESHOLD = 0.35; // можно поднять до 0.45 при ложных срабатываниях
-
-  if (best.score >= AUTO_BASENAME_THRESHOLD && baseName) {
-    // НЕ подставляем базовое имя в поле — оставляем ровно то, что сказал пользователь,
-    // но открываем карточку/показываем результат по лучшему совпадению
-    searchInput.value = finalText;
-    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-    try {
-      if (typeof window.openItem === 'function') {
-        window.openItem(best.item);
-      } else if (typeof window.openFirstItemIfNeeded === 'function') {
-        window.openFirstItemIfNeeded([best.item]);
-      } else if (typeof window.renderItems === 'function') {
-        window.renderItems([best.item]);
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') {
+        voiceBtn.click();
       }
-    } catch (e) {
-      console.error('Error opening best match item', e);
-    }
-    const box = document.getElementById('voice-suggestions');
-    if (box) box.style.display = 'none';
-    console.info(`Fuzzy match for "${finalText}" → opened "${best.item.name}" (score ${(best.score*100).toFixed(0)}%)`);
-    return;
+    });
+  })();
+
+  /* ===== RECOUNT PRO: сканер штрихкодов (автозапуск, распознавание, автозакрытие) ===== */
+  const BARCODE_DB_NAME = 'RecountProBarcodeDB';
+  const BARCODE_DB_VERSION = 1;
+  const BARCODE_STORE = 'barcodeLinks';
+  let barcodeDbPromise = null;
+  let barcodeDetectorInstance = null;
+  let barcodeReaderControls = null;
+  let barcodeScanTimer = null;
+  let barcodeCameraStream = null;
+  let barcodeCurrentValue = '';
+  let barcodeScanBusy = false;
+
+  function openBarcodeDB(){
+    if(barcodeDbPromise) return barcodeDbPromise;
+    barcodeDbPromise = new Promise((resolve,reject)=>{
+      if(!('indexedDB' in window)){reject(new Error('В этом браузере недоступно локальное хранилище.'));return;}
+      const request = indexedDB.open(BARCODE_DB_NAME,BARCODE_DB_VERSION);
+      request.onupgradeneeded = ()=>{
+        const db=request.result;
+        if(!db.objectStoreNames.contains(BARCODE_STORE)){
+          const store=db.createObjectStore(BARCODE_STORE,{keyPath:'barcode'});
+          store.createIndex('productCode','productCode',{unique:false});
+        }
+      };
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error || new Error('Не удалось открыть локальную базу штрихкодов.'));
+    });
+    return barcodeDbPromise;
   }
 
-  // Если лучший матч слишком слабый — оставляем распознанный текст
-  searchInput.value = finalText;
-  searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-  const box = document.getElementById('voice-suggestions');
-  if (box) box.style.display = 'none';
-  console.info(`Fuzzy match too weak for "${finalText}" — kept query.`);
-});
+  function barcodeDBGet(barcode){
+    return openBarcodeDB().then(db=>new Promise((resolve,reject)=>{
+      const req=db.transaction(BARCODE_STORE,'readonly').objectStore(BARCODE_STORE).get(String(barcode));
+      req.onsuccess=()=>resolve(req.result || null); req.onerror=()=>reject(req.error);
+    }));
+  }
 
+  function barcodeDBPut(record){
+    return openBarcodeDB().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction(BARCODE_STORE,'readwrite');
+      tx.objectStore(BARCODE_STORE).put(record);
+      tx.oncomplete=()=>resolve(true); tx.onerror=()=>reject(tx.error || new Error('Не удалось сохранить штрихкод.'));
+    }));
+  }
 
-  recognition.addEventListener('end', () => {
-    setRecordingState(false);
-  });
+  function setBarcodeStatus(message,type=''){
+    const node=document.getElementById('barcode-scan-status');
+    if(node){node.textContent=message;node.className=type;}
+  }
 
-  recognition.addEventListener('error', (e) => {
-    console.error('SpeechRecognition error', e);
-    setRecordingState(false);
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-      alert('Доступ к микрофону запрещён. Разрешите доступ в настройках браузера.');
-    } else {
-      alert('Ошибка голосового ввода: ' + (e.error || 'unknown'));
+  function normalizeBarcode(value){return String(value || '').replace(/\D/g,'');}
+
+  function getBarcodeProductByCode(code){
+    return (Array.isArray(window.allItems) ? window.allItems : (typeof allItems!=='undefined' && Array.isArray(allItems) ? allItems : []))
+      .find(item=>String(item.code)===String(code));
+  }
+
+  function getBarcodeProducts(){
+    try { return Array.isArray(allItems) ? allItems : []; } catch(_) { return []; }
+  }
+
+  // Открытие модального окна + мгновенный автозапуск камеры из user gesture
+  function openBarcodeScanner(){
+    const modal=document.getElementById('barcode-modal');
+    if(!modal) return;
+    const menu = document.getElementById('menu-actions');
+    if (menu) menu.style.display = 'none';
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    document.body.dataset.barcodePreviousOverflow=document.body.style.overflow || '';
+    document.body.style.overflow='hidden';
+    document.getElementById('barcode-result').textContent='';
+    document.getElementById('barcode-assign-area').style.display='none';
+    document.getElementById('barcode-manual').value='';
+    barcodeScanBusy = false;
+    populateBarcodeProductSelect();
+    startBarcodeCamera();
+  }
+
+  async function closeBarcodeScanner(){
+    await stopBarcodeCamera();
+    const modal=document.getElementById('barcode-modal');
+    if(modal){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
     }
-  });
+    document.body.style.overflow=document.body.dataset.barcodePreviousOverflow || '';
+  }
 
-  // Быстрый хоткей: Ctrl+Shift+M
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') {
-      voiceBtn.click();
-    }
-  });
+  function populateBarcodeProductSelect(filter=''){
+    const select=document.getElementById('barcode-product-select');
+    if(!select) return;
+    const q=String(filter || '').toLocaleLowerCase('ru');
+    const products=getBarcodeProducts().filter(item=>!q || String(item.name || '').toLocaleLowerCase('ru').includes(q) || String(item.code || '').toLocaleLowerCase('ru').includes(q));
+    select.innerHTML='<option value="">Выберите товар…</option>';
+    products.forEach(item=>{
+      const option=document.createElement('option');
+      option.value=String(item.code ?? '');
+      option.textContent=`${item.name || 'Без названия'} · ${item.code ?? ''}`;
+      select.appendChild(option);
+    });
+  }
 
-})();
-
-
-  // Быстрый хоткей: Ctrl+Shift+M
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') {
-      voiceBtn.click();
-    }
-  });
-
-
-
-
-
-/* ===== RECOUNT PRO: сканер штрихкодов и локальные связи ===== */
-const BARCODE_DB_NAME = 'RecountProBarcodeDB';
-const BARCODE_DB_VERSION = 1;
-const BARCODE_STORE = 'barcodeLinks';
-let barcodeDbPromise = null;
-let barcodeDetectorInstance = null;
-let barcodeReaderControls = null;
-let barcodeScanTimer = null;
-let barcodeCameraStream = null;
-let barcodeCurrentValue = '';
-let barcodeScanBusy = false;
-
-function openBarcodeDB(){
-  if(barcodeDbPromise) return barcodeDbPromise;
-  barcodeDbPromise = new Promise((resolve,reject)=>{
-    if(!('indexedDB' in window)){reject(new Error('В этом браузере недоступно локальное хранилище.'));return;}
-    const request = indexedDB.open(BARCODE_DB_NAME,BARCODE_DB_VERSION);
-    request.onupgradeneeded = ()=>{
-      const db=request.result;
-      if(!db.objectStoreNames.contains(BARCODE_STORE)){
-        const store=db.createObjectStore(BARCODE_STORE,{keyPath:'barcode'});
-        store.createIndex('productCode','productCode',{unique:false});
-      }
-    };
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error || new Error('Не удалось открыть локальную базу штрихкодов.'));
-  });
-  return barcodeDbPromise;
-}
-function barcodeDBGet(barcode){
-  return openBarcodeDB().then(db=>new Promise((resolve,reject)=>{
-    const req=db.transaction(BARCODE_STORE,'readonly').objectStore(BARCODE_STORE).get(String(barcode));
-    req.onsuccess=()=>resolve(req.result || null); req.onerror=()=>reject(req.error);
-  }));
-}
-function barcodeDBPut(record){
-  return openBarcodeDB().then(db=>new Promise((resolve,reject)=>{
-    const tx=db.transaction(BARCODE_STORE,'readwrite');
-    tx.objectStore(BARCODE_STORE).put(record);
-    tx.oncomplete=()=>resolve(true); tx.onerror=()=>reject(tx.error || new Error('Не удалось сохранить штрихкод.'));
-  }));
-}
-function setBarcodeStatus(message,type=''){
-  const node=document.getElementById('barcode-scan-status');
-  if(node){node.textContent=message;node.className=type;}
-}
-function normalizeBarcode(value){return String(value || '').replace(/\D/g,'');}
-function getBarcodeProductByCode(code){
-  return (Array.isArray(window.allItems) ? window.allItems : (typeof allItems!=='undefined' && Array.isArray(allItems) ? allItems : []))
-    .find(item=>String(item.code)===String(code));
-}
-function getBarcodeProducts(){
-  try { return Array.isArray(allItems) ? allItems : []; } catch(_) { return []; }
-}
-function openBarcodeScanner(){
-  const modal=document.getElementById('barcode-modal');
-  if(!modal) return;
-  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
-  document.body.dataset.barcodePreviousOverflow=document.body.style.overflow || '';
-  document.body.style.overflow='hidden';
-  document.getElementById('barcode-result').textContent='';
-  document.getElementById('barcode-assign-area').style.display='none';
-  document.getElementById('barcode-manual').value='';
-  populateBarcodeProductSelect();
-  setBarcodeStatus('Нажмите «Включить камеру», чтобы начать сканирование.');
-}
-async function closeBarcodeScanner(){
-  await stopBarcodeCamera();
-  const modal=document.getElementById('barcode-modal');
-  modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
-  document.body.style.overflow=document.body.dataset.barcodePreviousOverflow || '';
-}
-function populateBarcodeProductSelect(filter=''){
-  const select=document.getElementById('barcode-product-select');
-  if(!select) return;
-  const q=String(filter || '').toLocaleLowerCase('ru');
-  const products=getBarcodeProducts().filter(item=>!q || String(item.name || '').toLocaleLowerCase('ru').includes(q) || String(item.code || '').toLocaleLowerCase('ru').includes(q));
-  select.innerHTML='<option value="">Выберите товар…</option>';
-  products.forEach(item=>{
-    const option=document.createElement('option');
-    option.value=String(item.code ?? '');
-    option.textContent=`${item.name || 'Без названия'} · ${item.code ?? ''}`;
-    select.appendChild(option);
-  });
-}
-function focusRecountProduct(item){
-  if(!item) return;
-  const card=Array.from(document.querySelectorAll('.item')).find(node=>node.dataset.code===String(item.code));
-  if(!card){setBarcodeStatus('Товар есть в сохранённых связях, но отсутствует в текущем загруженном списке.','error');return;}
-  document.querySelectorAll('.item.barcode-found').forEach(node=>node.classList.remove('barcode-found'));
-  card.classList.add('barcode-found'); card.classList.remove('hidden');
-  card.scrollIntoView({behavior:'smooth',block:'center'});
-  const input=card.querySelector('input[data-code]');
-  if(input){try{input.focus({preventScroll:true});}catch(_){input.focus();}}
-  setBarcodeStatus(`Найден товар: ${item.name} (артикул ${item.code}).`,'success');
-  document.getElementById('barcode-result').textContent=`✓ ${item.name}`;
-}
-async function processScannedBarcode(rawValue){
-  const barcode=normalizeBarcode(rawValue);
-  if(!barcode || barcodeScanBusy) return;
-  barcodeScanBusy=true; barcodeCurrentValue=barcode;
-  document.getElementById('barcode-manual').value=barcode;
-  document.getElementById('barcode-result').textContent=`Считан код: ${barcode}`;
-  await stopBarcodeCamera();
-  try{
-    const link=await barcodeDBGet(barcode);
-    if(link){
-      const product=getBarcodeProductByCode(link.productCode);
-      if(product){focusRecountProduct(product);return;}
-      document.getElementById('barcode-assign-area').style.display='block';
-      populateBarcodeProductSelect();
-      setBarcodeStatus('Связанный товар не найден в текущем списке. Выберите товар заново.','error');
+  async function focusRecountProduct(item){
+    if(!item) return;
+    const card=Array.from(document.querySelectorAll('.item')).find(node=>node.dataset.code===String(item.code));
+    if(!card){
+      setBarcodeStatus('Товар есть в сохранённых связях, но отсутствует в текущем загруженном списке.','error');
       return;
     }
-    document.getElementById('barcode-assign-area').style.display='block';
-    populateBarcodeProductSelect();
-    setBarcodeStatus(`Новый штрихкод ${barcode}. Выберите товар, чтобы сохранить связь.` ,'error');
-  }catch(error){console.error(error);setBarcodeStatus(error.message || 'Ошибка локальной базы штрихкодов.','error');}
-  finally{barcodeScanBusy=false;}
-}
-function loadBarcodeLibrary(){
-  if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) return Promise.resolve(window.ZXingBrowser);
-  const urls=[
-    'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js',
-    'https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js'
-  ];
-  return new Promise((resolve,reject)=>{
-    let index=0;
-    const tryNext=()=>{
-      if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader){resolve(window.ZXingBrowser);return;}
-      if(index>=urls.length){reject(new Error('Не удалось загрузить модуль распознавания. Проверьте интернет или используйте ручной ввод штрихкода.'));return;}
-      const script=document.createElement('script');
-      script.src=urls[index++]; script.async=true;
-      script.onload=()=>{
-        if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) resolve(window.ZXingBrowser);
-        else {script.remove();tryNext();}
-      };
-      script.onerror=()=>{script.remove();tryNext();};
-      document.head.appendChild(script);
-    };
-    tryNext();
-  });
-}
-async function startBarcodeCamera(){
-  const video=document.getElementById('barcode-video');
-  if(!window.isSecureContext){setBarcodeStatus('Камера доступна только на защищённом HTTPS-сайте.','error');return;}
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){setBarcodeStatus('Safari не предоставил доступ к камере. Откройте сайт в Safari и разрешите камеру в настройках.','error');return;}
-  await stopBarcodeCamera(); setBarcodeStatus('Запрашиваем доступ к камере…');
-  try{
-    if('BarcodeDetector' in window){
-      let formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'];
-      try{const supported=await BarcodeDetector.getSupportedFormats();const available=formats.filter(f=>supported.includes(f));if(available.length)formats=available;}catch(_){}
-      if(formats.length){
-        barcodeDetectorInstance=new BarcodeDetector({formats});
-        barcodeCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-        video.srcObject=barcodeCameraStream; await video.play();
-        setBarcodeStatus('Камера включена. Наведите её на штрихкод.');
-        const scanFrame=async()=>{
-          if(!barcodeCameraStream || !barcodeDetectorInstance) return;
-          try{const codes=await barcodeDetectorInstance.detect(video);if(codes && codes.length && codes[0].rawValue){await processScannedBarcode(codes[0].rawValue);return;}}catch(err){console.debug('BarcodeDetector:',err);}
-          if(barcodeCameraStream) barcodeScanTimer=requestAnimationFrame(scanFrame);
-        };
-        barcodeScanTimer=requestAnimationFrame(scanFrame); return;
-      }
+    // Сбрасываем возможный фильтр поиска, чтобы карточка точно была видна
+    if (searchInput && searchInput.value) {
+      searchInput.value = '';
+      document.querySelectorAll("#list .item").forEach(div => div.classList.remove("hidden"));
     }
-    setBarcodeStatus('Подключаем модуль сканирования…');
-    const ZXing=await loadBarcodeLibrary();
-    const reader=new ZXing.BrowserMultiFormatReader();
-    barcodeReaderControls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
-      if(result && typeof result.getText==='function') processScannedBarcode(result.getText());
-    });
-    setBarcodeStatus('Камера включена. Наведите её на штрихкод.');
-  }catch(error){
-    console.error('Barcode camera error:',error);
-    await stopBarcodeCamera();
-    let message=error && error.message ? error.message : 'Не удалось запустить камеру.';
-    if(error && (error.name==='NotAllowedError' || error.name==='PermissionDeniedError')) message='Доступ к камере запрещён. Разрешите камеру для Safari в настройках iPhone.';
-    if(error && error.name==='NotFoundError') message='Камера не найдена на устройстве.';
-    setBarcodeStatus(message,'error');
+    await closeBarcodeScanner();
+    document.querySelectorAll('.item.barcode-found').forEach(node=>node.classList.remove('barcode-found'));
+    card.classList.add('barcode-found');
+    card.classList.remove('hidden');
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    const input=card.querySelector('input[data-code]');
+    if(input){
+      try{input.focus({preventScroll:true});}catch(_){input.focus();}
+      input.click();
+    }
   }
-}
-async function stopBarcodeCamera(){
-  if(barcodeScanTimer){cancelAnimationFrame(barcodeScanTimer);barcodeScanTimer=null;}
-  barcodeDetectorInstance=null;
-  if(barcodeReaderControls && barcodeReaderControls.stop){try{barcodeReaderControls.stop();}catch(_){} barcodeReaderControls=null;}
-  if(barcodeCameraStream){barcodeCameraStream.getTracks().forEach(track=>track.stop());barcodeCameraStream=null;}
-  const video=document.getElementById('barcode-video');
-  if(video){try{video.pause();}catch(_){} video.srcObject=null;}
-}
-async function saveBarcodeLink(){
-  const barcode=normalizeBarcode(document.getElementById('barcode-manual').value || barcodeCurrentValue);
-  const productCode=document.getElementById('barcode-product-select').value;
-  if(!barcode){setBarcodeStatus('Сначала отсканируйте или введите штрихкод.','error');return;}
-  const product=getBarcodeProductByCode(productCode);
-  if(!product){setBarcodeStatus('Выберите товар из загруженного списка.','error');return;}
-  try{
-    await barcodeDBPut({barcode,productCode:String(product.code),productName:String(product.name || ''),updatedAt:Date.now()});
-    setBarcodeStatus(`Сохранено на этом телефоне: ${product.name}.`,'success');
-    document.getElementById('barcode-result').textContent=`✓ ${barcode} → ${product.name}`;
-    document.getElementById('barcode-assign-area').style.display='none';
-    focusRecountProduct(product);
-  }catch(error){console.error(error);setBarcodeStatus(error.message || 'Не удалось сохранить связь в памяти телефона.','error');}
-}
-async function lookupManualBarcode(){
-  const value=document.getElementById('barcode-manual').value;
-  if(value.trim()) await processScannedBarcode(value);
-}
-function bindBarcodeScanner(){
-  document.getElementById('barcode-scan-btn')?.addEventListener('click',openBarcodeScanner);
-  document.getElementById('barcode-start')?.addEventListener('click',startBarcodeCamera);
-  document.getElementById('barcode-stop')?.addEventListener('click',async()=>{await stopBarcodeCamera();setBarcodeStatus('Камера остановлена.');});
-  document.getElementById('barcode-close')?.addEventListener('click',closeBarcodeScanner);
-  document.getElementById('barcode-assign')?.addEventListener('click',saveBarcodeLink);
-  document.getElementById('barcode-product-search')?.addEventListener('input',event=>populateBarcodeProductSelect(event.target.value));
-  document.getElementById('barcode-manual')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookupManualBarcode();}});
-  document.getElementById('barcode-modal')?.addEventListener('click',event=>{if(event.target.id==='barcode-modal')closeBarcodeScanner();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape' && document.getElementById('barcode-modal').classList.contains('open'))closeBarcodeScanner();});
-  openBarcodeDB().then(db=>{const req=db.transaction(BARCODE_STORE,'readonly').objectStore(BARCODE_STORE).count();req.onsuccess=()=>console.info(`Локальная база штрихкодов: ${req.result} связей.`);}).catch(err=>console.warn('Barcode DB:',err));
-}
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBarcodeScanner,{once:true});
-else bindBarcodeScanner();
 
+  async function processScannedBarcode(rawValue){
+    const barcode=normalizeBarcode(rawValue);
+    if(!barcode || barcodeScanBusy) return;
+    barcodeScanBusy=true;
+    barcodeCurrentValue=barcode;
+    document.getElementById('barcode-manual').value=barcode;
+    document.getElementById('barcode-result').textContent=`Считан код: ${barcode}`;
+    await stopBarcodeCamera();
+    try{
+      const link=await barcodeDBGet(barcode);
+      if(link){
+        const product=getBarcodeProductByCode(link.productCode);
+        if(product){
+          await focusRecountProduct(product);
+          return;
+        }
+        document.getElementById('barcode-assign-area').style.display='block';
+        populateBarcodeProductSelect();
+        setBarcodeStatus('Связанный товар не найден в текущем списке. Выберите товар заново.','error');
+        return;
+      }
+      // Проверяем прямое совпадение с артикулом в загруженном списке
+      const directProduct = getBarcodeProductByCode(barcode);
+      if (directProduct) {
+        await focusRecountProduct(directProduct);
+        return;
+      }
+      document.getElementById('barcode-assign-area').style.display='block';
+      populateBarcodeProductSelect();
+      setBarcodeStatus(`Новый штрихкод ${barcode}. Выберите товар, чтобы сохранить связь.` ,'error');
+    }catch(error){
+      console.error(error);
+      setBarcodeStatus(error.message || 'Ошибка локальной базы штрихкодов.','error');
+    }finally{
+      barcodeScanBusy=false;
+    }
+  }
+
+  function loadBarcodeLibrary(){
+    if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) return Promise.resolve(window.ZXingBrowser);
+    const urls=[
+      'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js',
+      'https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js'
+    ];
+    return new Promise((resolve,reject)=>{
+      let index=0;
+      const tryNext=()=>{
+        if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader){resolve(window.ZXingBrowser);return;}
+        if(index>=urls.length){reject(new Error('Не удалось загрузить модуль распознавания. Проверьте интернет или используйте ручной ввод штрихкода.'));return;}
+        const script=document.createElement('script');
+        script.src=urls[index++]; script.async=true;
+        script.onload=()=>{
+          if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) resolve(window.ZXingBrowser);
+          else {script.remove();tryNext();}
+        };
+        script.onerror=()=>{script.remove();tryNext();};
+        document.head.appendChild(script);
+      };
+      tryNext();
+    });
+  }
+
+  async function startBarcodeCamera(){
+    const video=document.getElementById('barcode-video');
+    if(!video) return;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.muted = true;
+
+    if(!window.isSecureContext){
+      setBarcodeStatus('Камера доступна только на защищённом HTTPS-сайте.','error');
+      return;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setBarcodeStatus('Браузер не предоставил доступ к камере. Откройте сайт в Safari/Chrome и разрешите камеру.','error');
+      return;
+    }
+
+    await stopBarcodeCamera();
+    setBarcodeStatus('Запрашиваем доступ к камере…');
+
+    try{
+      // Запрашиваем поток сразу с мягкими constraints (совместимо с iOS Safari и Android Chrome)
+      try {
+        barcodeCameraStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' } }
+        });
+      } catch (_) {
+        barcodeCameraStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: true
+        });
+      }
+
+      video.srcObject = barcodeCameraStream;
+      await video.play();
+      setBarcodeStatus('Камера включена. Наведите её на штрихкод.');
+
+      if('BarcodeDetector' in window){
+        let formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'];
+        try{
+          const supported=await BarcodeDetector.getSupportedFormats();
+          const available=formats.filter(f=>supported.includes(f));
+          if(available.length) formats=available;
+        }catch(_){}
+        if(formats.length){
+          barcodeDetectorInstance=new BarcodeDetector({formats});
+          const scanFrame=async()=>{
+            if(!barcodeCameraStream || !barcodeDetectorInstance) return;
+            try{
+              if (video.readyState >= 2) {
+                const codes=await barcodeDetectorInstance.detect(video);
+                if(codes && codes.length && codes[0].rawValue){
+                  await processScannedBarcode(codes[0].rawValue);
+                  return;
+                }
+              }
+            }catch(err){console.debug('BarcodeDetector:',err);}
+            if(barcodeCameraStream) barcodeScanTimer=requestAnimationFrame(scanFrame);
+          };
+          barcodeScanTimer=requestAnimationFrame(scanFrame);
+          return;
+        }
+      }
+
+      setBarcodeStatus('Камера включена. Подключаем распознавание…');
+      const ZXing=await loadBarcodeLibrary();
+      if (!barcodeCameraStream) return;
+      const reader=new ZXing.BrowserMultiFormatReader();
+      barcodeReaderControls=await reader.decodeFromStream(barcodeCameraStream,video,(result,error)=>{
+        if(result && typeof result.getText==='function') processScannedBarcode(result.getText());
+      });
+      setBarcodeStatus('Камера включена. Наведите её на штрихкод.');
+    }catch(error){
+      console.error('Barcode camera error:',error);
+      await stopBarcodeCamera();
+      let message=error && error.message ? error.message : 'Не удалось запустить камеру.';
+      if(error && (error.name==='NotAllowedError' || error.name==='PermissionDeniedError')) message='Доступ к камере запрещён. Разрешите камеру для сайта в настройках браузера/телефона.';
+      else if(error && error.name==='NotFoundError') message='Камера не найдена на устройстве.';
+      else if(error && error.name==='NotReadableError') message='Камера занята другим приложением или вкладкой.';
+      setBarcodeStatus(message,'error');
+    }
+  }
+
+  async function stopBarcodeCamera(){
+    if(barcodeScanTimer){cancelAnimationFrame(barcodeScanTimer);barcodeScanTimer=null;}
+    barcodeDetectorInstance=null;
+    if(barcodeReaderControls && barcodeReaderControls.stop){try{barcodeReaderControls.stop();}catch(_){} barcodeReaderControls=null;}
+    if(barcodeCameraStream){barcodeCameraStream.getTracks().forEach(track=>track.stop());barcodeCameraStream=null;}
+    const video=document.getElementById('barcode-video');
+    if(video){try{video.pause();}catch(_){} video.srcObject=null;}
+  }
+
+  async function saveBarcodeLink(){
+    const barcode=normalizeBarcode(document.getElementById('barcode-manual').value || barcodeCurrentValue);
+    const productCode=document.getElementById('barcode-product-select').value;
+    if(!barcode){setBarcodeStatus('Сначала отсканируйте или введите штрихкод.','error');return;}
+    const product=getBarcodeProductByCode(productCode);
+    if(!product){setBarcodeStatus('Выберите товар из загруженного списка.','error');return;}
+    try{
+      await barcodeDBPut({barcode,productCode:String(product.code),productName:String(product.name || ''),updatedAt:Date.now()});
+      document.getElementById('barcode-assign-area').style.display='none';
+      await focusRecountProduct(product);
+    }catch(error){
+      console.error(error);
+      setBarcodeStatus(error.message || 'Не удалось сохранить связь в памяти телефона.','error');
+    }
+  }
+
+  async function lookupManualBarcode(){
+    const value=document.getElementById('barcode-manual').value;
+    if(value.trim()) await processScannedBarcode(value);
+  }
+
+  function bindBarcodeScanner(){
+    document.getElementById('barcode-scan-btn')?.addEventListener('click',openBarcodeScanner);
+    document.getElementById('barcode-start')?.addEventListener('click',startBarcodeCamera);
+    document.getElementById('barcode-stop')?.addEventListener('click',async()=>{await stopBarcodeCamera();setBarcodeStatus('Камера остановлена.');});
+    document.getElementById('barcode-close')?.addEventListener('click',closeBarcodeScanner);
+    document.getElementById('barcode-assign')?.addEventListener('click',saveBarcodeLink);
+    document.getElementById('barcode-product-search')?.addEventListener('input',event=>populateBarcodeProductSelect(event.target.value));
+    document.getElementById('barcode-manual')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookupManualBarcode();}});
+    document.getElementById('barcode-modal')?.addEventListener('click',event=>{if(event.target.id==='barcode-modal')closeBarcodeScanner();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape' && document.getElementById('barcode-modal').classList.contains('open'))closeBarcodeScanner();});
+    openBarcodeDB().then(db=>{const req=db.transaction(BARCODE_STORE,'readonly').objectStore(BARCODE_STORE).count();req.onsuccess=()=>console.info(`Локальная база штрихкодов: ${req.result} связей.`);}).catch(err=>console.warn('Barcode DB:',err));
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBarcodeScanner,{once:true});
+  else bindBarcodeScanner();
 </script>
-
-
 </body>
 </html>
