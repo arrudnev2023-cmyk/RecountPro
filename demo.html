@@ -372,6 +372,14 @@
     #barcode-guide::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;background:#ef4444;box-shadow:0 0 8px #ef4444}
     #barcode-assign{background:#2563eb;color:#fff;width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;min-height:48px}
     #barcode-assign-area{display:none;margin-top:12px;padding:12px;background:#202a3a;border-radius:12px}
+    #barcode-import-box{margin-top:12px;padding:12px;background:#1b2333;border:1px solid #334155;border-radius:12px}
+    #barcode-import-box summary{cursor:pointer;font-weight:700;font-size:.95rem;color:#93c5fd;list-style:none}
+    #barcode-import-box summary::-webkit-details-marker{display:none}
+    #barcode-import-text{width:100%;box-sizing:border-box;min-height:96px;padding:10px;border-radius:10px;border:1px solid #4b5563;background:#0f1420;color:#fff;margin:8px 0;font-size:13px;font-family:monospace}
+    .barcode-import-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .barcode-import-actions button{flex:1;min-width:130px;min-height:42px;padding:9px 10px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+    #barcode-import-run{background:#0284c7;color:#fff}
+    #barcode-import-file-btn{background:#334155;color:#fff}
     .item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
     @keyframes barcodePulse{50%{transform:scale(1.015)}}
     @media(max-width:480px){#barcode-panel{padding:13px}#barcode-video{max-height:36vh}}
@@ -562,6 +570,16 @@
         <button id="barcode-stop" type="button">Остановить</button>
         <button id="barcode-close" type="button">Закрыть</button>
       </div>
+      <details id="barcode-import-box">
+        <summary>📥 Импорт базы штрихкодов из заметок / файла (<span id="barcode-db-count">0</span> в базе)</summary>
+        <p style="margin:8px 0 4px;font-size:.82rem">Вставьте строки из заметок вида <code>"4600605026533": "Молоко простоквашино"</code> или выберите файл (.txt / .json / .csv):</p>
+        <textarea id="barcode-import-text" placeholder='"4600605026533": "Молоко простоквашино"&#10;"4810268035258": "Сыр российский"'></textarea>
+        <div class="barcode-import-actions">
+          <button id="barcode-import-run" type="button">Загрузить в базу</button>
+          <button id="barcode-import-file-btn" type="button">Выбрать файл</button>
+        </div>
+        <input id="barcode-import-file" type="file" accept=".txt,.json,.csv,text/plain,application/json" style="display:none">
+      </details>
       <p style="font-size:.75rem">Камера работает на сайте по HTTPS после разрешения доступа. Сохранённые связи хранятся в памяти этого браузера на телефоне.</p>
     </div>
   </section>
@@ -1697,6 +1715,147 @@
     }
   }
 
+  function normalizeProductNameForMatch(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[«»"'`]/g, '')
+      .replace(/[.,;:()\/*+-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function findBestProductByName(targetName) {
+    const products = getBarcodeProducts();
+    if (!products.length || !targetName) return null;
+    const normTarget = normalizeProductNameForMatch(targetName);
+    if (!normTarget) return null;
+
+    // 1. Точное совпадение нормализованного названия
+    let exact = products.find(p => normalizeProductNameForMatch(p.name) === normTarget);
+    if (exact) return exact;
+
+    // 2. Вхождение одной строки в другую
+    let sub = products.find(p => {
+      const pn = normalizeProductNameForMatch(p.name);
+      return pn && (pn.includes(normTarget) || normTarget.includes(pn));
+    });
+    if (sub) return sub;
+
+    // 3. Совпадение по ключевым словам (минимум 2 слова или >60% слов)
+    const tWords = normTarget.split(' ').filter(w => w.length >= 2);
+    if (!tWords.length) return null;
+
+    let bestItem = null;
+    let bestScore = 0;
+    for (const p of products) {
+      const pWords = normalizeProductNameForMatch(p.name).split(' ').filter(w => w.length >= 2);
+      if (!pWords.length) continue;
+      let matched = 0;
+      for (const tw of tWords) {
+        if (pWords.some(pw => pw === tw || (tw.length >= 4 && pw.startsWith(tw.slice(0, 4))))) {
+          matched++;
+        }
+      }
+      const score = matched / Math.max(tWords.length, pWords.length);
+      if (matched >= 1 && score > bestScore) {
+        bestScore = score;
+        bestItem = p;
+      }
+    }
+    return bestScore >= 0.45 ? bestItem : null;
+  }
+
+  async function updateBarcodeDbCount() {
+    try {
+      const db = await openBarcodeDB();
+      const req = db.transaction(BARCODE_STORE, 'readonly').objectStore(BARCODE_STORE).count();
+      req.onsuccess = () => {
+        const el = document.getElementById('barcode-db-count');
+        if (el) el.textContent = String(req.result || 0);
+      };
+    } catch (_) {}
+  }
+
+  function parseBarcodeDictionaryText(rawText) {
+    const text = String(rawText || '').trim();
+    const map = new Map();
+    if (!text) return map;
+
+    // Попытка 1: валидный JSON (или обёрнутый в { ... })
+    try {
+      const jsonCandidate = text.startsWith('{') ? text : `{${text.replace(/,\s*$/, '')}}`;
+      const parsed = JSON.parse(jsonCandidate);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        for (const [k, v] of Object.entries(parsed)) {
+          const bc = normalizeBarcode(k);
+          const name = String(v || '').trim();
+          if (bc.length >= 4 && name) map.set(bc, name);
+        }
+        if (map.size > 0) return map;
+      }
+    } catch (_) {}
+
+    // Попытка 2: построчный разбор ("4600605026533": "Молоко простоквашино" или 4600605026533;Молоко)
+    const pairRegex = /["'«]?(\d{4,18})["'»]?\s*[:=;\-\t]\s*["'«]?([^"\r\n]+?)["'»]?\s*,?\s*$/gm;
+    let m;
+    while ((m = pairRegex.exec(text)) !== null) {
+      const bc = normalizeBarcode(m[1]);
+      const name = String(m[2] || '').replace(/^["'«]+|["'»,]+$/g, '').trim();
+      if (bc.length >= 4 && name) map.set(bc, name);
+    }
+
+    return map;
+  }
+
+  async function barcodeDBBulkPut(records) {
+    const db = await openBarcodeDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(BARCODE_STORE, 'readwrite');
+      const store = tx.objectStore(BARCODE_STORE);
+      for (const rec of records) {
+        store.put(rec);
+      }
+      tx.oncomplete = () => resolve(records.length);
+      tx.onerror = () => reject(tx.error || new Error('Ошибка массовой записи в базу.'));
+    });
+  }
+
+  async function importBarcodeBaseFromText(rawText) {
+    const pairs = parseBarcodeDictionaryText(rawText);
+    if (!pairs.size) {
+      setBarcodeStatus('Не удалось распознать строки. Формат: "4600605026533": "Название товара"', 'error');
+      return;
+    }
+
+    const now = Date.now();
+    const records = [];
+    let matchedCount = 0;
+
+    for (const [barcode, productName] of pairs.entries()) {
+      const matchedProduct = findBestProductByName(productName);
+      if (matchedProduct) matchedCount++;
+      records.push({
+        barcode,
+        productCode: matchedProduct ? String(matchedProduct.code) : '',
+        productName: productName,
+        updatedAt: now
+      });
+    }
+
+    try {
+      await barcodeDBBulkPut(records);
+      await updateBarcodeDbCount();
+      const extra = getBarcodeProducts().length
+        ? ` (сразу сопоставлено с текущим списком: ${matchedCount})`
+        : ' (при загрузке ЛР сопоставятся автоматически по названию)';
+      setBarcodeStatus(`Импортировано штрихкодов: ${records.length}${extra}.`, 'success');
+    } catch (e) {
+      console.error(e);
+      setBarcodeStatus(e.message || 'Ошибка при импорте базы.', 'error');
+    }
+  }
+
   async function processScannedBarcode(rawValue){
     const barcode=normalizeBarcode(rawValue);
     if(!barcode || barcodeScanBusy) return;
@@ -1708,14 +1867,36 @@
     try{
       const link=await barcodeDBGet(barcode);
       if(link){
-        const product=getBarcodeProductByCode(link.productCode);
+        // 1) Ищем по сохранённому артикулу
+        let product = link.productCode ? getBarcodeProductByCode(link.productCode) : null;
+
+        // 2) Если импортировано из заметок (есть название, но ещё нет артикула в текущем ЛР) — ищем по названию
+        if (!product && link.productName) {
+          product = findBestProductByName(link.productName);
+          if (product) {
+            await barcodeDBPut({
+              barcode,
+              productCode: String(product.code),
+              productName: String(product.name || link.productName),
+              updatedAt: Date.now()
+            });
+          }
+        }
+
         if(product){
           await focusRecountProduct(product);
           return;
         }
+
         document.getElementById('barcode-assign-area').style.display='block';
-        populateBarcodeProductSelect();
-        setBarcodeStatus('Связанный товар не найден в текущем списке. Выберите товар заново.','error');
+        const searchBox = document.getElementById('barcode-product-search');
+        if (searchBox && link.productName) {
+          searchBox.value = link.productName;
+          populateBarcodeProductSelect(link.productName);
+        } else {
+          populateBarcodeProductSelect();
+        }
+        setBarcodeStatus(`В базе: «${link.productName || 'товар'}», но точного совпадения в текущем списке нет. Выберите вручную:`,'error');
         return;
       }
       // Проверяем прямое совпадение с артикулом в загруженном списке
@@ -2077,6 +2258,7 @@
     if(!product){setBarcodeStatus('Выберите товар из загруженного списка.','error');return;}
     try{
       await barcodeDBPut({barcode,productCode:String(product.code),productName:String(product.name || ''),updatedAt:Date.now()});
+      await updateBarcodeDbCount();
       document.getElementById('barcode-assign-area').style.display='none';
       await focusRecountProduct(product);
     }catch(error){
@@ -2106,7 +2288,23 @@
     document.getElementById('barcode-manual')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookupManualBarcode();}});
     document.getElementById('barcode-modal')?.addEventListener('click',event=>{if(event.target.id==='barcode-modal')closeBarcodeScanner();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape' && document.getElementById('barcode-modal').classList.contains('open'))closeBarcodeScanner();});
-    openBarcodeDB().then(db=>{const req=db.transaction(BARCODE_STORE,'readonly').objectStore(BARCODE_STORE).count();req.onsuccess=()=>console.info(`Локальная база штрихкодов: ${req.result} связей.`);}).catch(err=>console.warn('Barcode DB:',err));
+    document.getElementById('barcode-import-run')?.addEventListener('click', async () => {
+      const txt = document.getElementById('barcode-import-text')?.value || '';
+      await importBarcodeBaseFromText(txt);
+    });
+    document.getElementById('barcode-import-file-btn')?.addEventListener('click', () => {
+      document.getElementById('barcode-import-file')?.click();
+    });
+    document.getElementById('barcode-import-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const content = await file.text();
+      const box = document.getElementById('barcode-import-text');
+      if (box) box.value = content;
+      await importBarcodeBaseFromText(content);
+    });
+    updateBarcodeDbCount();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBarcodeScanner,{once:true});
   else bindBarcodeScanner();
