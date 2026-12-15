@@ -657,7 +657,293 @@
       border-color: #4f46e5 !important;
     }
 
-    .item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
+    
+    /* ===== Модальное окно Графики по магазинам ===== */
+    #schedules-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100003;
+      background: rgba(0, 0, 0, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-sizing: border-box;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #schedules-modal.open { display: flex; }
+    #schedules-panel {
+      width: min(980px, 100%);
+      max-height: calc(100dvh - 20px);
+      max-height: calc(100vh - 20px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #141923;
+      color: #fff;
+      border: 1px solid #394154;
+      border-radius: 18px;
+      padding: 14px;
+      box-sizing: border-box;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+    .sch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2b3446;
+    }
+    .sch-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #fff;
+    }
+    .sch-today-pill {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border: 1px solid #818cf8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sch-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sch-select, .sch-input {
+      background: #0f1420;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      min-height: 40px;
+      box-sizing: border-box;
+    }
+    .sch-select {
+      flex: 1 1 200px;
+      font-weight: 600;
+    }
+    .sch-address-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #1b2333;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .sch-address-row label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .sch-address-row .sch-input {
+      flex: 1 1 220px;
+    }
+    .sch-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #334155;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .sch-btn:active { transform: scale(0.97); }
+    .sch-btn-primary { background: linear-gradient(135deg, #6a11cb, #2575fc); }
+    .sch-btn-success { background: #0d9b71; }
+    .sch-btn-danger { background: #dc2626; }
+    .sch-btn-warn { background: #be185d; }
+
+    .sch-today-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(16, 185, 129, 0.18));
+      border: 1px solid #818cf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #f8fafc;
+    }
+    .sch-today-banner strong { color: #a5b4fc; }
+
+    .sch-photo-box {
+      background: #1b2333;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .sch-photo-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sch-photo-preview-wrap {
+      margin-top: 8px;
+      display: none;
+    }
+    .sch-photo-preview-wrap.show { display: block; }
+    .sch-photo-preview-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #090d16;
+      border: 1px solid #334155;
+    }
+
+    .sch-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .sch-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .sch-table-wrap {
+      overflow: auto;
+      max-height: 50vh;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #0f1420;
+    }
+    table.sch-grid {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.78rem;
+    }
+    table.sch-grid th,
+    table.sch-grid td {
+      border: 1px solid #283246;
+      padding: 4px 5px;
+      text-align: center;
+      min-width: 58px;
+      max-width: 82px;
+    }
+    table.sch-grid thead th {
+      position: sticky;
+      top: 0;
+      background: #1e293b;
+      color: #f1f5f9;
+      z-index: 3;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    table.sch-grid thead th:first-child,
+    table.sch-grid tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: #172033;
+      color: #e2e8f0;
+      font-weight: 700;
+      min-width: 42px;
+    }
+    table.sch-grid thead th:first-child { z-index: 5; background: #0f172a; }
+
+    table.sch-grid tr.sch-today-row td {
+      background: rgba(99, 102, 241, 0.16);
+      border-top: 2px solid #818cf8;
+      border-bottom: 2px solid #818cf8;
+    }
+    table.sch-grid tr.sch-today-row td:first-child {
+      background: #4338ca;
+      color: #fff;
+    }
+
+    table.sch-grid td.sch-cell-plan {
+      background: rgba(148, 163, 184, 0.24);
+    }
+    table.sch-grid td.sch-cell-raspred {
+      background: rgba(236, 72, 153, 0.34) !important;
+      color: #fbcfe8;
+      font-weight: 700;
+    }
+    table.sch-grid td.sch-cell-today-due {
+      box-shadow: inset 0 0 0 2px #facc15;
+    }
+
+    .sch-cell-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 2px 2px;
+      min-height: 24px;
+    }
+    .sch-cell-input:focus {
+      outline: none;
+      background: #1e293b;
+      border-color: #818cf8;
+    }
+    .sch-cell-mini-row {
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 2px;
+    }
+    .sch-mini-tag {
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      line-height: 1;
+      padding: 2px 3px;
+      cursor: pointer;
+    }
+    .sch-mini-tag.active-plan {
+      background: #475569;
+      color: #fff;
+      border-color: #94a3b8;
+    }
+    .sch-mini-tag.active-rasp {
+      background: #be185d;
+      color: #fff;
+      border-color: #f472b6;
+    }
+
+.item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
     @keyframes barcodePulse{50%{transform:scale(1.015)}}
     @media(max-width:480px){#barcode-panel{padding:13px}#barcode-video{max-height:36vh}}
   </style>
@@ -759,6 +1045,7 @@
       <button onclick="showSummaryModal()"> Итог</button>
       <button onclick="clearRecount()"> Очистить пересчёт</button>
       <button type="button" onclick="openBarcodeDbModal()"> База штрихкодов</button>
+      <button type="button" onclick="openSchedulesModal()"> 📊 Графики</button>
       <button type="button" onclick="openSettingsModal()"> ⚙️ Настройки</button>
     </div>
   </div>
@@ -902,6 +1189,65 @@
 
       <div class="bcdb-row">
         <button id="bcdb-close" class="bcdb-btn bcdb-btn-secondary" type="button" style="width:100%;">Закрыть</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальное окно 2.5: Графики пересчётов и потерь по магазинам -->
+  <section id="schedules-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="schedules-title">
+    <div id="schedules-panel">
+      <div class="sch-header">
+        <h2 id="schedules-title">📊 Графики по магазинам</h2>
+        <span class="sch-today-pill" id="sch-today-badge">Сегодня: —</span>
+      </div>
+
+      <div class="sch-top-bar">
+        <select id="sch-store-select" class="sch-select" aria-label="Выбор магазина"></select>
+        <button type="button" class="sch-btn sch-btn-success" id="sch-add-store-btn">+ Магазин</button>
+        <button type="button" class="sch-btn sch-btn-danger" id="sch-del-store-btn">Удалить</button>
+        <button type="button" class="sch-btn sch-btn-primary" id="sch-jump-today-btn">Сегодня</button>
+      </div>
+
+      <div class="sch-address-row">
+        <label for="sch-store-name">Название:</label>
+        <input type="text" id="sch-store-name" class="sch-input" placeholder="Например: Бабушкина 84/2">
+        <label for="sch-store-address">Адрес:</label>
+        <input type="text" id="sch-store-address" class="sch-input" placeholder="Укажите адрес магазина">
+        <button type="button" class="sch-btn sch-btn-success" id="sch-save-store-info-btn">Сохранить</button>
+      </div>
+
+      <div class="sch-today-banner" id="sch-today-banner">
+        Выберите магазин, чтобы увидеть, что считается сегодня.
+      </div>
+
+      <div class="sch-photo-box">
+        <div class="sch-photo-top">
+          <span style="font-size:0.88rem;font-weight:700;color:#e2e8f0;">📷 Фото таблицы графика магазина</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="sch-btn sch-btn-primary" id="sch-photo-upload-btn">Загрузить фото</button>
+            <button type="button" class="sch-btn sch-btn-danger" id="sch-photo-clear-btn" style="display:none;">Убрать фото</button>
+          </div>
+          <input type="file" id="sch-photo-input" accept="image/*" style="display:none;">
+        </div>
+        <div class="sch-photo-preview-wrap" id="sch-photo-preview-wrap">
+          <img id="sch-photo-preview" alt="Фото таблицы графика">
+        </div>
+      </div>
+
+      <div class="sch-legend">
+        <span><i class="sch-dot" style="background:#4f46e5;"></i> Текущий день</span>
+        <span><i class="sch-dot" style="background:rgba(148,163,184,0.45);"></i> План (П)</span>
+        <span><i class="sch-dot" style="background:rgba(236,72,153,0.65);"></i> Распред (Р)</span>
+        <span><i class="sch-dot" style="border:2px solid #facc15;background:transparent;"></i> Сегодня к пересчёту</span>
+      </div>
+
+      <div class="sch-table-wrap" id="sch-table-wrap">
+        <table class="sch-grid" id="sch-grid"></table>
+      </div>
+
+      <div class="sch-top-bar" style="margin-top:10px;margin-bottom:0;">
+        <button type="button" class="sch-btn" id="sch-clear-month-btn" style="flex:1;">Очистить сетку</button>
+        <button type="button" class="sch-btn sch-btn-primary" id="sch-close-btn" style="flex:2;">Закрыть</button>
       </div>
     </div>
   </section>
@@ -3390,6 +3736,409 @@
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindBarcodeScanner,{once:true});
   else bindBarcodeScanner();
+
+  /* ===== Модуль: Графики пересчётов и потерь по магазинам ===== */
+  const RP_SCHEDULES_KEY = "recountProStoreSchedules_v1";
+
+  const SCHEDULE_GROUPS = [
+    "Коньяк", "Виски", "Экзотика", "Сигареты", "ЭСНТ", "Водка",
+    "Пиво", "Коктейли с/а", "Вино", "Игристое Вино", "Скоропорт",
+    "Сопутка", "Вода и соки", "Энергетики", "Бакалея", "Мороженое",
+    "Шоколад", "Нон фуд", "Штучки"
+  ];
+
+  function createEmptyStoreCells() {
+    const cells = {};
+    for (let d = 1; d <= 31; d++) {
+      cells[d] = {};
+      for (const g of SCHEDULE_GROUPS) {
+        cells[d][g] = { val: "", plan: false, rasp: false };
+      }
+    }
+    return cells;
+  }
+
+  function buildSeedBabushkinaStore() {
+    const cells = createEmptyStoreCells();
+    const setPlan = (day, grp) => { if (cells[day] && cells[day][grp]) cells[day][grp].plan = true; };
+    const setVal = (day, grp, val, rasp = false, plan = false) => {
+      if (cells[day] && cells[day][grp]) {
+        cells[day][grp].val = String(val);
+        cells[day][grp].rasp = !!rasp;
+        if (plan) cells[day][grp].plan = true;
+      }
+    };
+
+    // Базовые плановые дни по графику на фото
+    setPlan(1, "Экзотика");
+    setVal(2, "Сигареты", "0", false, true);
+    setVal(2, "ЭСНТ", "0", false, true);
+    setVal(2, "Пиво", "-3671", true, false);
+    setVal(3, "Виски", "0", false, true);
+    setVal(4, "Сигареты", "0", false, true);
+    setVal(4, "ЭСНТ", "0", false, true);
+    setVal(5, "Экзотика", "-1738", true, true);
+    setVal(5, "Нон фуд", "-232", true, false);
+    setVal(5, "Штучки", "-79", true, false);
+    setVal(6, "Сигареты", "0", false, true);
+    setVal(6, "ЭСНТ", "0", false, true);
+    setVal(6, "Мороженое", "-750", true, false);
+    setVal(7, "Коньяк", "0", false, true);
+    setPlan(7, "Игристое Вино");
+    setVal(7, "Экзотика", "распр.", true, false);
+    setVal(8, "Экзотика", "-250", true, true);
+    setVal(8, "Сигареты", "0", false, true);
+    setVal(8, "ЭСНТ", "0", false, true);
+    setVal(8, "Водка", "-1340", false, false);
+    setVal(9, "Виски", "0", false, true);
+    setVal(10, "Сигареты", "-299", true, true);
+    setVal(10, "ЭСНТ", "0", false, true);
+    setVal(10, "Вода и соки", "-1875", true, false);
+    setVal(10, "Энергетики", "-294", true, false);
+    setVal(11, "Экзотика", "-1320", false, true);
+    setVal(11, "Шоколад", "-3500", true, false);
+    setVal(12, "Экзотика", "0", false, true);
+    setVal(12, "Сигареты", "0", false, true);
+    setVal(12, "ЭСНТ", "0", false, true);
+    setVal(12, "Пиво", "-252", false, false);
+    setVal(13, "Коньяк", "0", false, true);
+    setVal(13, "Штучки", "-169", true, false);
+    setVal(14, "Сигареты", "0", false, true);
+    setVal(14, "ЭСНТ", "0", false, true);
+    setVal(14, "Бакалея", "0", false, true);
+    setVal(14, "Энергетики", "-3287", false, false);
+
+    // Плановые серые ячейки на 15-30 числа
+    setPlan(15, "Виски"); setPlan(15, "Игристое Вино");
+    setPlan(16, "Сигареты"); setPlan(16, "ЭСНТ");
+    setPlan(17, "Экзотика");
+    setPlan(18, "Сигареты"); setPlan(18, "ЭСНТ");
+    setPlan(19, "Коньяк");
+    setPlan(20, "Сигареты"); setPlan(20, "ЭСНТ"); setVal(20, "169", false, true);
+    setPlan(21, "Виски"); setPlan(21, "Сопутка");
+    setPlan(22, "Сигареты"); setPlan(22, "ЭСНТ"); setPlan(22, "Шоколад");
+    setPlan(23, "Экзотика"); setPlan(23, "Сопутка");
+    setPlan(24, "Сигареты"); setPlan(24, "ЭСНТ"); setPlan(24, "Бакалея");
+    setPlan(25, "Коньяк");
+    setPlan(26, "Сигареты"); setPlan(26, "ЭСНТ"); setPlan(26, "Пиво"); setPlan(26, "Коктейли с/а");
+    setPlan(27, "Виски"); setPlan(27, "Нон фуд"); setPlan(27, "Штучки");
+    setPlan(28, "Сигареты"); setPlan(28, "ЭСНТ"); setPlan(28, "Нон фуд"); setPlan(28, "Штучки");
+    setPlan(29, "Экзотика");
+    setPlan(30, "Сигареты"); setPlan(30, "ЭСНТ");
+
+    return {
+      id: "store_babushkina_84_2",
+      name: "Бабушкина 84/2",
+      address: "ул. Бабушкина, 84/2",
+      photo: "",
+      cells
+    };
+  }
+
+  function loadSchedulesState() {
+    try {
+      const raw = localStorage.getItem(RP_SCHEDULES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.stores) && parsed.stores.length) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    const seed = buildSeedBabushkinaStore();
+    return {
+      activeStoreId: seed.id,
+      stores: [seed]
+    };
+  }
+
+  let schedulesState = loadSchedulesState();
+
+  function saveSchedulesState() {
+    try {
+      localStorage.setItem(RP_SCHEDULES_KEY, JSON.stringify(schedulesState));
+    } catch (e) {
+      alert("Не удалось сохранить данные графика (возможно, фото слишком большое).");
+    }
+  }
+
+  function getActiveScheduleStore() {
+    let store = schedulesState.stores.find(s => s.id === schedulesState.activeStoreId);
+    if (!store) {
+      store = schedulesState.stores[0];
+      if (store) schedulesState.activeStoreId = store.id;
+    }
+    return store;
+  }
+
+  function getTodayDayOfMonth() {
+    return new Date().getDate();
+  }
+
+  function renderSchedulesUI() {
+    const store = getActiveScheduleStore();
+    if (!store) return;
+
+    const today = getTodayDayOfMonth();
+    const badge = document.getElementById("sch-today-badge");
+    if (badge) badge.textContent = `Сегодня: ${today} число`;
+
+    const sel = document.getElementById("sch-store-select");
+    if (sel) {
+      sel.innerHTML = "";
+      schedulesState.stores.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.address ? `${s.name} — ${s.address}` : s.name;
+        if (s.id === store.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    const nameInput = document.getElementById("sch-store-name");
+    const addrInput = document.getElementById("sch-store-address");
+    if (nameInput) nameInput.value = store.name || "";
+    if (addrInput) addrInput.value = store.address || "";
+
+    // Что сегодня по графику
+    const dayRow = (store.cells && store.cells[today]) || {};
+    const dueGroups = [];
+    const raspGroups = [];
+    for (const grp of SCHEDULE_GROUPS) {
+      const c = dayRow[grp] || { val: "", plan: false, rasp: false };
+      if (c.plan || c.val !== "") dueGroups.push(c.val !== "" ? `${grp} (${c.val})` : grp);
+      if (c.rasp) raspGroups.push(grp);
+    }
+
+    const banner = document.getElementById("sch-today-banner");
+    if (banner) {
+      const addrPart = store.address ? ` • <span>${escapeHtml(store.address)}</span>` : "";
+      const duePart = dueGroups.length
+        ? dueGroups.map(x => `<b>${escapeHtml(x)}</b>`).join(", ")
+        : "плановые группы на сегодня не отмечены (можно отметить в таблице ниже)";
+      const raspPart = raspGroups.length
+        ? `<br>Маркером «распред»: <span style="color:#f9a8d4;font-weight:700;">${escapeHtml(raspGroups.join(", "))}</span>`
+        : "";
+      banner.innerHTML = `<strong>${escapeHtml(store.name)}</strong>${addrPart}<br>Сегодня (${today} число) к пересчёту: ${duePart}${raspPart}`;
+    }
+
+    // Фото таблицы
+    const previewWrap = document.getElementById("sch-photo-preview-wrap");
+    const previewImg = document.getElementById("sch-photo-preview");
+    const clearPhotoBtn = document.getElementById("sch-photo-clear-btn");
+    if (store.photo) {
+      if (previewImg) previewImg.src = store.photo;
+      if (previewWrap) previewWrap.classList.add("show");
+      if (clearPhotoBtn) clearPhotoBtn.style.display = "inline-flex";
+    } else {
+      if (previewImg) previewImg.removeAttribute("src");
+      if (previewWrap) previewWrap.classList.remove("show");
+      if (clearPhotoBtn) clearPhotoBtn.style.display = "none";
+    }
+
+    // Таблица 1..31 x группы
+    const grid = document.getElementById("sch-grid");
+    if (!grid) return;
+
+    let theadHtml = `<thead><tr><th>День</th>`;
+    for (const grp of SCHEDULE_GROUPS) {
+      theadHtml += `<th>${escapeHtml(grp)}</th>`;
+    }
+    theadHtml += `</tr></thead>`;
+
+    let tbodyHtml = `<tbody>`;
+    for (let d = 1; d <= 31; d++) {
+      const isToday = d === today;
+      tbodyHtml += `<tr id="sch-row-${d}" class="${isToday ? "sch-today-row" : ""}"><td>${d}</td>`;
+      for (const grp of SCHEDULE_GROUPS) {
+        const c = (store.cells && store.cells[d] && store.cells[d][grp]) || { val: "", plan: false, rasp: false };
+        const cls = [
+          c.plan ? "sch-cell-plan" : "",
+          c.rasp ? "sch-cell-raspred" : "",
+          isToday && (c.plan || c.val !== "" || c.rasp) ? "sch-cell-today-due" : ""
+        ].filter(Boolean).join(" ");
+
+        tbodyHtml += `
+          <td class="${cls}">
+            <input type="text" class="sch-cell-input" data-day="${d}" data-grp="${escapeHtml(grp)}" value="${escapeHtml(c.val)}" placeholder="·">
+            <div class="sch-cell-mini-row">
+              <button type="button" class="sch-mini-tag ${c.plan ? "active-plan" : ""}" data-toggle="plan" data-day="${d}" data-grp="${escapeHtml(grp)}" title="План пересчёта">П</button>
+              <button type="button" class="sch-mini-tag ${c.rasp ? "active-rasp" : ""}" data-toggle="rasp" data-day="${d}" data-grp="${escapeHtml(grp)}" title="Распред (маркер)">Р</button>
+            </div>
+          </td>
+        `;
+      }
+      tbodyHtml += `</tr>`;
+    }
+    tbodyHtml += `</tbody>`;
+    grid.innerHTML = theadHtml + tbodyHtml;
+
+    // Обработчики ввода и кнопок П / Р
+    grid.querySelectorAll(".sch-cell-input").forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        const d = Number(e.target.dataset.day);
+        const grp = e.target.dataset.grp;
+        if (!store.cells[d]) store.cells[d] = {};
+        if (!store.cells[d][grp]) store.cells[d][grp] = { val: "", plan: false, rasp: false };
+        store.cells[d][grp].val = e.target.value.trim();
+        saveSchedulesState();
+        renderSchedulesUI();
+      });
+    });
+
+    grid.querySelectorAll(".sch-mini-tag").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const d = Number(e.currentTarget.dataset.day);
+        const grp = e.currentTarget.dataset.grp;
+        const kind = e.currentTarget.dataset.toggle;
+        if (!store.cells[d]) store.cells[d] = {};
+        if (!store.cells[d][grp]) store.cells[d][grp] = { val: "", plan: false, rasp: false };
+        store.cells[d][grp][kind] = !store.cells[d][grp][kind];
+        saveSchedulesState();
+        renderSchedulesUI();
+      });
+    });
+  }
+
+  function jumpToTodayScheduleRow() {
+    const today = getTodayDayOfMonth();
+    const row = document.getElementById(`sch-row-${today}`);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function openSchedulesModal() {
+    const menu = document.getElementById("menu-actions");
+    if (menu) menu.style.display = "none";
+    const modal = document.getElementById("schedules-modal");
+    if (!modal) return;
+    renderSchedulesUI();
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    setTimeout(jumpToTodayScheduleRow, 120);
+  }
+
+  function closeSchedulesModal() {
+    const modal = document.getElementById("schedules-modal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  function bindSchedulesUI() {
+    document.getElementById("sch-close-btn")?.addEventListener("click", closeSchedulesModal);
+    document.getElementById("schedules-modal")?.addEventListener("click", (e) => {
+      if (e.target.id === "schedules-modal") closeSchedulesModal();
+    });
+
+    document.getElementById("sch-store-select")?.addEventListener("change", (e) => {
+      schedulesState.activeStoreId = e.target.value;
+      saveSchedulesState();
+      renderSchedulesUI();
+      setTimeout(jumpToTodayScheduleRow, 80);
+    });
+
+    document.getElementById("sch-add-store-btn")?.addEventListener("click", () => {
+      const name = prompt("Введите название нового магазина:");
+      if (!name || !name.trim()) return;
+      const address = prompt("Введите адрес магазина:", "") || "";
+      const newStore = {
+        id: "store_" + Date.now(),
+        name: name.trim(),
+        address: address.trim(),
+        photo: "",
+        cells: createEmptyStoreCells()
+      };
+      schedulesState.stores.push(newStore);
+      schedulesState.activeStoreId = newStore.id;
+      saveSchedulesState();
+      renderSchedulesUI();
+    });
+
+    document.getElementById("sch-del-store-btn")?.addEventListener("click", () => {
+      if (schedulesState.stores.length <= 1) {
+        alert("Должен оставаться хотя бы один магазин.");
+        return;
+      }
+      const store = getActiveScheduleStore();
+      if (!store) return;
+      if (!confirm(`Удалить график магазина «${store.name}»?`)) return;
+      schedulesState.stores = schedulesState.stores.filter(s => s.id !== store.id);
+      schedulesState.activeStoreId = schedulesState.stores[0].id;
+      saveSchedulesState();
+      renderSchedulesUI();
+    });
+
+    document.getElementById("sch-save-store-info-btn")?.addEventListener("click", () => {
+      const store = getActiveScheduleStore();
+      if (!store) return;
+      const newName = (document.getElementById("sch-store-name")?.value || "").trim();
+      const newAddr = (document.getElementById("sch-store-address")?.value || "").trim();
+      if (!newName) {
+        alert("Название магазина не может быть пустым.");
+        return;
+      }
+      store.name = newName;
+      store.address = newAddr;
+      saveSchedulesState();
+      renderSchedulesUI();
+    });
+
+    document.getElementById("sch-jump-today-btn")?.addEventListener("click", jumpToTodayScheduleRow);
+
+    document.getElementById("sch-photo-upload-btn")?.addEventListener("click", () => {
+      document.getElementById("sch-photo-input")?.click();
+    });
+
+    document.getElementById("sch-photo-input")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      const store = getActiveScheduleStore();
+      if (!file || !store) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1280;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          store.photo = c.toDataURL("image/jpeg", 0.82);
+          saveSchedulesState();
+          renderSchedulesUI();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("sch-photo-clear-btn")?.addEventListener("click", () => {
+      const store = getActiveScheduleStore();
+      if (!store) return;
+      store.photo = "";
+      saveSchedulesState();
+      renderSchedulesUI();
+    });
+
+    document.getElementById("sch-clear-month-btn")?.addEventListener("click", () => {
+      const store = getActiveScheduleStore();
+      if (!store) return;
+      if (!confirm(`Очистить все значения и отметки в графике «${store.name}»?`)) return;
+      store.cells = createEmptyStoreCells();
+      saveSchedulesState();
+      renderSchedulesUI();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindSchedulesUI, { once: true });
+  } else {
+    bindSchedulesUI();
+  }
+
 </script>
 </body>
 </html>
