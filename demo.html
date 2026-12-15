@@ -640,6 +640,23 @@
       color: var(--kb-fn-text, var(--kb-btn-text, #a78bfa));
     }
 
+    /* Подсветка активной строки ввода факта и самой карточки */
+    .item.active-input-card {
+      outline: 2px solid #818cf8;
+      box-shadow: 0 0 0 5px rgba(129, 140, 248, 0.25), 0 10px 24px rgba(0, 0, 0, 0.35);
+      transform: scale(1.01);
+    }
+    input[data-code].active-field {
+      border: 2px solid #6366f1 !important;
+      background: #eef2ff !important;
+      color: #0f172a !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.28);
+    }
+    body.card-light input[data-code].active-field {
+      background: #e0e7ff !important;
+      border-color: #4f46e5 !important;
+    }
+
     .item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
     @keyframes barcodePulse{50%{transform:scale(1.015)}}
     @media(max-width:480px){#barcode-panel{padding:13px}#barcode-video{max-height:36vh}}
@@ -739,8 +756,6 @@
     <div id="menu-actions">
       <button onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
       <button onclick="exportPDF()"> Скачать ЛР</button>
-      <button onclick="saveSession()"> Сохранить </button>
-      <button onclick="openSessionModal()"> Управлять </button>
       <button onclick="showSummaryModal()"> Итог</button>
       <button onclick="clearRecount()"> Очистить пересчёт</button>
       <button type="button" onclick="openBarcodeDbModal()"> База штрихкодов</button>
@@ -1169,20 +1184,30 @@
     attachInputHandlers();
   }
 
+  function setActiveFactInput(input) {
+    document.querySelectorAll('input[data-code].active-field').forEach(el => el.classList.remove('active-field'));
+    document.querySelectorAll('.item.active-input-card').forEach(el => el.classList.remove('active-input-card'));
+
+    activeInput = input;
+    if (!input) {
+      keyboard.classList.remove("show");
+      document.getElementById("content").classList.remove("with-keyboard");
+      return;
+    }
+
+    input.classList.add("active-field");
+    const parentCard = input.closest(".item");
+    if (parentCard) parentCard.classList.add("active-input-card");
+
+    keyboard.classList.add("show");
+    document.getElementById("content").classList.add("with-keyboard");
+    setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  }
+
   function attachInputHandlers() {
     document.querySelectorAll('input[data-code]').forEach(input => {
-      input.addEventListener('focus', () => {
-        activeInput = input;
-        keyboard.classList.add("show");
-        document.getElementById("content").classList.add("with-keyboard");
-        setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-      });
-      input.addEventListener('click', () => {
-        activeInput = input;
-        keyboard.classList.add("show");
-        document.getElementById("content").classList.add("with-keyboard");
-        setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-      });
+      input.addEventListener('focus', () => setActiveFactInput(input));
+      input.addEventListener('click', () => setActiveFactInput(input));
     });
 
     keyboard.querySelectorAll('button').forEach(btn => {
@@ -1201,9 +1226,7 @@
 
     document.addEventListener("click", e => {
       if (!e.target.closest("#custom-keyboard") && !e.target.matches("input[data-code]")) {
-        keyboard.classList.remove("show");
-        document.getElementById("content").classList.remove("with-keyboard");
-        activeInput = null;
+        setActiveFactInput(null);
       }
     });
   }
