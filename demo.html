@@ -397,7 +397,31 @@ input[data-code] {
   padding: 2px 3px; /* меньше отступы */
 }
 
-  </style>
+  
+/* ===== Локальный сканер штрихкодов ===== */
+#barcode-scan-btn{background:linear-gradient(135deg,#0f9f6e,#087f8c);color:#fff;border:0;border-radius:12px;padding:.8rem 1rem;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#barcode-modal{display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#barcode-modal.open{display:flex}
+#barcode-panel{width:min(520px,100%);max-height:92vh;overflow:auto;background:#151923;color:#fff;border:1px solid #394154;border-radius:18px;padding:16px;box-sizing:border-box;box-shadow:0 20px 70px rgba(0,0,0,.55)}
+#barcode-panel h2{margin:0 0 8px;font-size:1.2rem}
+#barcode-panel p{color:#c2c8d4;font-size:.88rem;line-height:1.45}
+#barcode-video-wrap{position:relative;background:#050505;border-radius:14px;overflow:hidden;min-height:180px}
+#barcode-video{display:block;width:100%;max-height:42vh;object-fit:cover}
+#barcode-scan-status{padding:10px;border-radius:10px;background:#222b3b;margin:10px 0;font-size:.9rem}
+#barcode-scan-status.success{background:#123b30;color:#a7f3d0}
+#barcode-scan-status.error{background:#48212a;color:#fecdd3}
+#barcode-manual,#barcode-product-search,#barcode-product-select{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #4b5563;background:#0f1420;color:#fff;margin:6px 0 10px;font-size:16px}
+.barcode-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.barcode-actions button{flex:1;min-width:110px;padding:11px;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+#barcode-start{background:#0d9b71;color:#fff}
+#barcode-stop,#barcode-close{background:#343e50;color:#fff}
+#barcode-assign{background:#2563eb;color:#fff;width:100%;padding:12px;border:0;border-radius:10px;font-weight:700}
+#barcode-assign-area{display:none;margin-top:12px;padding:12px;background:#202a3a;border-radius:12px}
+.item.barcode-found{outline:3px solid #22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.2);animation:barcodePulse 1s ease 2}
+@keyframes barcodePulse{50%{transform:scale(1.015)}}
+@media(max-width:480px){#barcode-panel{padding:12px}#barcode-video{max-height:35vh}}
+
+</style>
 </head>
 <body>
   <!-- Фон canvas -->
@@ -459,7 +483,8 @@ input[data-code] {
   </svg>
  </button>
   
-  <button id="menu-toggle" aria-label="Menu">
+  <button id="barcode-scan-btn" type="button" aria-label="Сканировать штрихкод">▦ Сканер</button>
+<button id="menu-toggle" aria-label="Menu">
     <!-- SVG меню (три полоски) -->
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
       <rect x="4" y="6" width="16" height="2.2" rx="1.1" fill="white"/>
@@ -498,7 +523,7 @@ input[data-code] {
   <button onclick="showSummaryModal()"> Итог</button>
   <button onclick="clearRecount()"> Очистить пересчёт</button>
 
-  <button onclick="window.location.href='Scaner.html'"> База штрих кодов</button>
+  <button onclick="openBarcodeScanner()"> Сканер и база штрихкодов</button>
 </div>
 
   </div>
@@ -573,6 +598,32 @@ input[data-code] {
       <tbody id="export-table-body"></tbody>
     </table>
   </div>
+
+<section id="barcode-modal" aria-hidden="true">
+  <div id="barcode-panel">
+    <h2>Сканер штрихкодов</h2>
+    <p>Наведите камеру на код товара. При первом сканировании свяжите код с товаром из загруженного списка — связь сохранится на этом устройстве.</p>
+    <div id="barcode-video-wrap"><video id="barcode-video" playsinline muted></video></div>
+    <div id="barcode-scan-status">Нажмите «Включить камеру», чтобы начать сканирование.</div>
+    <div id="barcode-result"></div>
+    <div id="barcode-assign-area">
+      <p>Штрихкод ещё не связан с товаром. Выберите товар из текущего списка:</p>
+      <input id="barcode-product-search" type="text" placeholder="Поиск товара по названию или артикулу" autocomplete="off">
+      <select id="barcode-product-select"><option value="">Сначала загрузите список товаров</option></select>
+      <button id="barcode-assign" type="button">Сохранить связь на телефоне</button>
+    </div>
+    <p>Можно также ввести штрихкод вручную:</p>
+    <input id="barcode-manual" inputmode="numeric" autocomplete="off" placeholder="Введите цифры штрихкода">
+    <div class="barcode-actions">
+      <button id="barcode-start" type="button">Включить камеру</button>
+      <button id="barcode-stop" type="button">Остановить</button>
+      <button id="barcode-close" type="button">Закрыть</button>
+    </div>
+    <p style="font-size:.75rem">Для камеры откройте сайт через HTTPS и разрешите доступ к камере. Связи штрихкодов хранятся в IndexedDB браузера на этом телефоне.</p>
+  </div>
+</section>
+
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
 <script>
 
   // Время последней активности
@@ -1813,9 +1864,134 @@ recognition.addEventListener('result', (ev) => {
 
 
 
+
+/* RECOUNT PRO — СКАНЕР И ЛОКАЛЬНАЯ БАЗА ШТРИХКОДОВ */
+const BARCODE_DB_NAME="RecountProBarcodeDB", BARCODE_DB_VERSION=1, BARCODE_STORE="barcodeLinks";
+let barcodeDbPromise=null, barcodeDetectorInstance=null, barcodeReaderControls=null, barcodeScanTimer=null, barcodeCurrentValue="", barcodeCameraStream=null;
+
+function openBarcodeDB(){
+  if(barcodeDbPromise)return barcodeDbPromise;
+  barcodeDbPromise=new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("IndexedDB недоступна в этом браузере."));return;}
+    const request=indexedDB.open(BARCODE_DB_NAME,BARCODE_DB_VERSION);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(BARCODE_STORE)){const store=db.createObjectStore(BARCODE_STORE,{keyPath:"barcode"});store.createIndex("productCode","productCode",{unique:false});}};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Не удалось открыть локальную базу."));
+  });
+  return barcodeDbPromise;
+}
+async function barcodeDBGet(barcode){
+  const db=await openBarcodeDB();
+  return new Promise((resolve,reject)=>{const req=db.transaction(BARCODE_STORE,"readonly").objectStore(BARCODE_STORE).get(String(barcode));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
+}
+async function barcodeDBPut(record){
+  const db=await openBarcodeDB();
+  return new Promise((resolve,reject)=>{const tx=db.transaction(BARCODE_STORE,"readwrite");tx.objectStore(BARCODE_STORE).put(record);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error("Не удалось сохранить штрихкод."));});
+}
+function setBarcodeStatus(message,type=""){const node=document.getElementById("barcode-scan-status");if(node){node.textContent=message;node.className=type;}}
+function normalizeBarcode(value){return String(value||"").replace(/\D/g,"");}
+function getProductByCode(code){return (Array.isArray(allItems)?allItems:[]).find(item=>String(item.code)===String(code));}
+
+function openBarcodeScanner(){
+  const modal=document.getElementById("barcode-modal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+  document.getElementById("barcode-result").textContent="";document.getElementById("barcode-assign-area").style.display="none";
+  populateBarcodeProductSelect();setBarcodeStatus("Нажмите «Включить камеру», чтобы начать сканирование.");
+}
+async function closeBarcodeScanner(){await stopBarcodeCamera();const modal=document.getElementById("barcode-modal");modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}
+async function populateBarcodeProductSelect(filter=""){
+  const select=document.getElementById("barcode-product-select"),q=String(filter||"").toLowerCase().trim();
+  const products=(Array.isArray(allItems)?allItems:[]).filter(item=>!q||String(item.name||"").toLowerCase().includes(q)||String(item.code||"").toLowerCase().includes(q));
+  select.innerHTML='<option value="">Выберите товар…</option>'+products.map(item=>`<option value="${String(item.code).replace(/"/g,"&quot;")}">${String(item.name||"Без названия").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")} · ${String(item.code)}</option>`).join("");
+}
+function focusRecountProduct(item){
+  if(!item)return;
+  const card=[...document.querySelectorAll(".item")].find(node=>node.dataset.code===String(item.code));
+  if(!card){setBarcodeStatus("Товар найден в базе, но отсутствует в текущем загруженном списке.","error");return;}
+  document.querySelectorAll(".item.barcode-found").forEach(node=>node.classList.remove("barcode-found"));
+  card.classList.add("barcode-found");card.classList.remove("hidden");card.scrollIntoView({behavior:"smooth",block:"center"});
+  const input=card.querySelector("input[data-code]");if(input){input.focus();input.click();}
+  setBarcodeStatus(`Найден товар: ${item.name} (артикул ${item.code}).`,"success");
+  document.getElementById("barcode-result").textContent=`✓ ${item.name}`;
+}
+async function processScannedBarcode(rawValue){
+  const barcode=normalizeBarcode(rawValue);if(!barcode)return;
+  barcodeCurrentValue=barcode;document.getElementById("barcode-manual").value=barcode;
+  document.getElementById("barcode-result").textContent=`Считан код: ${barcode}`;
+  await stopBarcodeCamera();
+  try{
+    const link=await barcodeDBGet(barcode);
+    if(link){
+      const product=getProductByCode(link.productCode);
+      if(product){focusRecountProduct(product);return;}
+      document.getElementById("barcode-assign-area").style.display="block";await populateBarcodeProductSelect();
+      setBarcodeStatus("Связанный товар не найден в текущей локалке. Выберите товар заново.","error");return;
+    }
+    document.getElementById("barcode-assign-area").style.display="block";await populateBarcodeProductSelect();
+    setBarcodeStatus(`Новый штрихкод ${barcode}. Выберите товар, чтобы сохранить связь на телефоне.`,"error");
+  }catch(error){console.error(error);setBarcodeStatus("Ошибка доступа к локальной базе штрихкодов.","error");}
+}
+async function startBarcodeCamera(){
+  const video=document.getElementById("barcode-video");
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Нет доступа к камере. Откройте сайт по HTTPS и разрешите камеру.");
+    await stopBarcodeCamera();setBarcodeStatus("Запрашиваем доступ к камере…");
+    if("BarcodeDetector" in window){
+      let formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"];
+      try{const supported=await BarcodeDetector.getSupportedFormats();formats=formats.filter(f=>supported.includes(f));}catch(_){}
+      barcodeDetectorInstance=new BarcodeDetector({formats});
+      barcodeCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+      video.srcObject=barcodeCameraStream;await video.play();setBarcodeStatus("Камера включена. Наведите её на штрихкод.");
+      const scanFrame=async()=>{
+        if(!barcodeCameraStream||!barcodeDetectorInstance)return;
+        try{const codes=await barcodeDetectorInstance.detect(video);if(codes&&codes.length&&codes[0].rawValue){await processScannedBarcode(codes[0].rawValue);return;}}catch(error){console.debug(error);}
+        barcodeScanTimer=requestAnimationFrame(scanFrame);
+      };
+      barcodeScanTimer=requestAnimationFrame(scanFrame);return;
+    }
+    if(!window.ZXingBrowser||!window.ZXingBrowser.BrowserMultiFormatReader)throw new Error("Встроенный сканер недоступен. Для первого запуска в этом браузере нужен интернет для загрузки модуля распознавания.");
+    const reader=new ZXingBrowser.BrowserMultiFormatReader();setBarcodeStatus("Запускаем сканер камеры…");
+    barcodeReaderControls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+      if(result&&result.getText&&result.getText())processScannedBarcode(result.getText());
+    });
+    setBarcodeStatus("Камера включена. Наведите её на штрихкод.");
+  }catch(error){console.error("Barcode camera error:",error);await stopBarcodeCamera();setBarcodeStatus(error.message||"Не удалось запустить камеру.","error");}
+}
+async function stopBarcodeCamera(){
+  if(barcodeScanTimer){cancelAnimationFrame(barcodeScanTimer);barcodeScanTimer=null;}
+  barcodeDetectorInstance=null;
+  if(barcodeReaderControls&&barcodeReaderControls.stop){try{barcodeReaderControls.stop();}catch(_){}barcodeReaderControls=null;}
+  if(barcodeCameraStream){barcodeCameraStream.getTracks().forEach(track=>track.stop());barcodeCameraStream=null;}
+  const video=document.getElementById("barcode-video");if(video){try{video.pause();}catch(_){}video.srcObject=null;}
+}
+async function saveBarcodeLink(){
+  const barcode=normalizeBarcode(document.getElementById("barcode-manual").value||barcodeCurrentValue);
+  const productCode=document.getElementById("barcode-product-select").value;
+  if(!barcode){setBarcodeStatus("Сначала отсканируйте или введите штрихкод.","error");return;}
+  const product=getProductByCode(productCode);if(!product){setBarcodeStatus("Выберите товар из загруженного списка.","error");return;}
+  try{
+    await barcodeDBPut({barcode,productCode:String(product.code),productName:String(product.name||""),updatedAt:Date.now()});
+    setBarcodeStatus(`Сохранено на этом телефоне: ${product.name}.`,"success");
+    document.getElementById("barcode-result").textContent=`✓ ${barcode} → ${product.name}`;
+    document.getElementById("barcode-assign-area").style.display="none";focusRecountProduct(product);
+  }catch(error){console.error(error);setBarcodeStatus("Не удалось сохранить связь в памяти телефона.","error");}
+}
+async function lookupManualBarcode(){const value=document.getElementById("barcode-manual").value;if(value.trim())await processScannedBarcode(value);}
+function bindBarcodeScanner(){
+  document.getElementById("barcode-scan-btn")?.addEventListener("click",openBarcodeScanner);
+  document.getElementById("barcode-start")?.addEventListener("click",startBarcodeCamera);
+  document.getElementById("barcode-stop")?.addEventListener("click",async()=>{await stopBarcodeCamera();setBarcodeStatus("Камера остановлена.");});
+  document.getElementById("barcode-close")?.addEventListener("click",closeBarcodeScanner);
+  document.getElementById("barcode-assign")?.addEventListener("click",saveBarcodeLink);
+  document.getElementById("barcode-product-search")?.addEventListener("input",event=>populateBarcodeProductSelect(event.target.value));
+  document.getElementById("barcode-manual")?.addEventListener("change",lookupManualBarcode);
+  document.getElementById("barcode-manual")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();lookupManualBarcode();}});
+  document.getElementById("barcode-modal")?.addEventListener("click",event=>{if(event.target.id==="barcode-modal")closeBarcodeScanner();});
+  openBarcodeDB().then(db=>{const req=db.transaction(BARCODE_STORE,"readonly").objectStore(BARCODE_STORE).count();req.onsuccess=()=>console.info(`Локальная база штрихкодов: ${req.result} связей.`);}).catch(error=>console.warn("Barcode DB unavailable:",error));
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindBarcodeScanner,{once:true});else bindBarcodeScanner();
+
 </script>
 
 
 </body>
 </html>
-
