@@ -367,7 +367,7 @@
     #barcode-start{background:#0d9b71;color:#fff}
     #barcode-photo-btn{background:#d97706;color:#fff;width:100%;min-height:48px;padding:12px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin:8px 0}
     #barcode-stop,#barcode-close{background:#343e50;color:#fff}
-    #barcode-guide{position:absolute;left:10%;right:10%;top:50%;height:76px;transform:translateY(-50%);border:2px solid #22c55e;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+    #barcode-guide{position:absolute;left:14%;right:14%;top:50%;height:165px;transform:translateY(-50%);border:2px solid #22c55e;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
     #barcode-guide::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;background:#ef4444;box-shadow:0 0 8px #ef4444}
     #barcode-assign{background:#2563eb;color:#fff;width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;min-height:48px}
     #barcode-assign-area{display:none;margin-top:12px;padding:12px;background:#202a3a;border-radius:12px}
@@ -3359,15 +3359,57 @@
     return null;
   }
 
-  // Декодирование 1 кадра/фото с повышением контраста и проверкой нескольких кропов
-  function decodeImageWithQuagga(dataUrl) {
+  // Помощник: поворот canvas на 0, 90, 180, 270 градусов + усиление зелёного/красного/контрастного канала
+  function buildProcessedBarcodeCanvas(sourceCanvas, angleDeg = 0, mode = 'contrast') {
+    const rad = (angleDeg * Math.PI) / 180;
+    const swap = angleDeg === 90 || angleDeg === 270;
+    const out = document.createElement('canvas');
+    out.width = swap ? sourceCanvas.height : sourceCanvas.width;
+    out.height = swap ? sourceCanvas.width : sourceCanvas.height;
+    const octx = out.getContext('2d', { willReadFrequently: true });
+
+    octx.save();
+    octx.translate(out.width / 2, out.height / 2);
+    octx.rotate(rad);
+    octx.drawImage(sourceCanvas, -sourceCanvas.width / 2, -sourceCanvas.height / 2);
+    octx.restore();
+
+    const imgData = octx.getImageData(0, 0, out.width, out.height);
+    const d = imgData.data;
+
+    if (mode === 'green_boost') {
+      // Специально для зелёных штрихкодов: берём сильный вес красного/синего или инверсию зелёного,
+      // чтобы зелёные полосы стали максимально чёрными на светлом фоне
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        // Для зелёных полос: r и b низкие, g высокий -> min(r, b) делает зелёные полосы тёмными, а белый фон остаётся светлым!
+        let v = Math.min(r, b) * 0.75 + (r * 0.15 + b * 0.1);
+        // Растяжка контраста
+        v = (v - 128) * 1.85 + 128;
+        v = v < 0 ? 0 : (v > 255 ? 255 : v);
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      octx.putImageData(imgData, 0, 0);
+    } else if (mode === 'contrast') {
+      for (let i = 0; i < d.length; i += 4) {
+        let v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        v = (v - 128) * 1.65 + 128;
+        v = v < 0 ? 0 : (v > 255 ? 255 : v);
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+      octx.putImageData(imgData, 0, 0);
+    }
+    return out;
+  }
+
+  function decodeImageWithQuagga(dataUrl, size = 800) {
     return new Promise((resolve) => {
       if (!window.Quagga) return resolve(null);
       window.Quagga.decodeSingle({
         src: dataUrl,
         numOfWorkers: 0,
         locate: true,
-        inputStream: { size: 1280 },
+        inputStream: { size },
         decoder: {
           readers: [
             'ean_reader',
@@ -3387,61 +3429,57 @@
   }
 
   async function decodeCanvasBestEffort(sourceCanvas) {
-    // 1) Native BarcodeDetector
+    const angles = [0, 90, 180, 270];
+    const modes = ['contrast', 'green_boost'];
+
+    // 1) Native BarcodeDetector (поддерживает 0/90/180/270 + пробуем зелёный фильтр для зелёных штрихкодов)
     if ('BarcodeDetector' in window) {
       try {
         const det = new BarcodeDetector({
           formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code']
         });
-        const found = await det.detect(sourceCanvas);
-        if (found && found.length && found[0].rawValue) {
-          const code = normalizeBarcode(found[0].rawValue);
+        const foundOrig = await det.detect(sourceCanvas);
+        if (foundOrig && foundOrig.length && foundOrig[0].rawValue) {
+          const code = normalizeBarcode(foundOrig[0].rawValue);
+          if (code.length >= 4) return code;
+        }
+        const greenCanvas = buildProcessedBarcodeCanvas(sourceCanvas, 0, 'green_boost');
+        const foundGreen = await det.detect(greenCanvas);
+        if (foundGreen && foundGreen.length && foundGreen[0].rawValue) {
+          const code = normalizeBarcode(foundGreen[0].rawValue);
           if (code.length >= 4) return code;
         }
       } catch (_) {}
     }
 
-    // 2) Quagga2 (отлично читает 1D товарные штрихкоды даже на iOS Safari)
+    // 2) Quagga2: проверяем все углы (0°, 90°, 180°, 270°) + режим зелёных штрихкодов
     const Q = await ensureQuagga();
     if (Q) {
-      // Сначала центральная полоса (быстрее и меньше шума)
-      const cropCanvas = document.createElement('canvas');
-      const w = sourceCanvas.width;
-      const h = sourceCanvas.height;
-      const cropH = Math.max(120, Math.round(h * 0.45));
-      const cropY = Math.round((h - cropH) / 2);
-      cropCanvas.width = w;
-      cropCanvas.height = cropH;
-      const cctx = cropCanvas.getContext('2d');
-      cctx.filter = 'contrast(145%) grayscale(100%)';
-      cctx.drawImage(sourceCanvas, 0, cropY, w, cropH, 0, 0, w, cropH);
-
-      let code = await decodeImageWithQuagga(cropCanvas.toDataURL('image/jpeg', 0.92));
-      if (code) return code;
-
-      // Затем полный кадр
-      const fullCanvas = document.createElement('canvas');
-      fullCanvas.width = w;
-      fullCanvas.height = h;
-      const fctx = fullCanvas.getContext('2d');
-      fctx.filter = 'contrast(135%) grayscale(100%)';
-      fctx.drawImage(sourceCanvas, 0, 0, w, h);
-
-      code = await decodeImageWithQuagga(fullCanvas.toDataURL('image/jpeg', 0.92));
-      if (code) return code;
+      for (const mode of modes) {
+        for (const angle of angles) {
+          const proc = buildProcessedBarcodeCanvas(sourceCanvas, angle, mode);
+          const code = await decodeImageWithQuagga(proc.toDataURL('image/jpeg', 0.88), 960);
+          if (code) return code;
+        }
+      }
     }
 
-    // 3) ZXing fallback
+    // 3) ZXing fallback (с поворотами 0° и 90°)
     const ZX = await ensureZXing();
     if (ZX) {
-      try {
-        const reader = new ZX.BrowserMultiFormatReader();
-        const res = await reader.decodeFromCanvas(sourceCanvas);
-        if (res && typeof res.getText === 'function') {
-          const code = normalizeBarcode(res.getText());
-          if (code.length >= 4) return code;
+      const reader = new ZX.BrowserMultiFormatReader();
+      for (const mode of modes) {
+        for (const angle of [0, 90]) {
+          try {
+            const proc = buildProcessedBarcodeCanvas(sourceCanvas, angle, mode);
+            const res = await reader.decodeFromCanvas(proc);
+            if (res && typeof res.getText === 'function') {
+              const code = normalizeBarcode(res.getText());
+              if (code.length >= 4) return code;
+            }
+          } catch (_) {}
         }
-      } catch (_) {}
+      }
     }
 
     return null;
@@ -3449,7 +3487,7 @@
 
   async function handlePhotoFile(file) {
     if (!file) return;
-    setBarcodeStatus('Распознаём фото штрихкода…');
+    setBarcodeStatus('Распознаём фото штрихкода (все углы и зелёный канал)…');
     try {
       const img = new Image();
       const url = URL.createObjectURL(file);
@@ -3460,7 +3498,7 @@
       });
       URL.revokeObjectURL(url);
 
-      const maxSide = 1600;
+      const maxSide = 1280;
       const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * scale);
@@ -3528,9 +3566,25 @@
         }
       } catch (_) {}
 
-      setBarcodeStatus('Камера включена. Наведите зелёную рамку на штрихкод.');
+      setBarcodeStatus('Камера включена. Наведите рамку на штрихкод под любым углом.');
 
-      // 1) Если браузер поддерживает нативный BarcodeDetector — самый быстрый режим
+      // Квадратная рабочая область по центру кадра — захватывает горизонтальный, вертикальный и перевёрнутый код
+      const roiCanvas = document.createElement('canvas');
+      const roiCtx = roiCanvas.getContext('2d', { willReadFrequently: true });
+
+      function captureCenterSquareRoi(targetSize = 640) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const side = Math.round(Math.min(vw, vh) * 0.82);
+        const sx = Math.round((vw - side) / 2);
+        const sy = Math.round((vh - side) / 2);
+        roiCanvas.width = targetSize;
+        roiCanvas.height = targetSize;
+        roiCtx.drawImage(video, sx, sy, side, side, 0, 0, targetSize, targetSize);
+        return roiCanvas;
+      }
+
+      // 1) Быстрый нативный BarcodeDetector (читает под любым углом + чередуем обычный кадр и фильтр зелёного штрихкода)
       if('BarcodeDetector' in window){
         let formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'];
         try{
@@ -3540,17 +3594,28 @@
         }catch(_){}
         if(formats.length){
           barcodeDetectorInstance=new BarcodeDetector({formats});
+          let frameTick = 0;
+          let inFlight = false;
           const scanFrame=async()=>{
             if(!barcodeCameraStream || !barcodeDetectorInstance) return;
-            try{
-              if (video.readyState >= 2) {
-                const codes=await barcodeDetectorInstance.detect(video);
+            if (!inFlight && video.readyState >= 2 && video.videoWidth > 0) {
+              inFlight = true;
+              try{
+                frameTick++;
+                const roi = captureCenterSquareRoi(680);
+                // Чередуем прямой кадр (для обычных/повёрнутых кодов) и усиление зелёных штрихкодов
+                const target = (frameTick % 2 === 0)
+                  ? buildProcessedBarcodeCanvas(roi, 0, 'green_boost')
+                  : roi;
+                const codes=await barcodeDetectorInstance.detect(target);
                 if(codes && codes.length && codes[0].rawValue){
                   await processScannedBarcode(codes[0].rawValue);
+                  inFlight = false;
                   return;
                 }
-              }
-            }catch(_){}
+              }catch(_){}
+              inFlight = false;
+            }
             if(barcodeCameraStream) barcodeScanTimer=requestAnimationFrame(scanFrame);
           };
           barcodeScanTimer=requestAnimationFrame(scanFrame);
@@ -3558,47 +3623,42 @@
         }
       }
 
-      // 2) Для iOS Safari / браузеров без BarcodeDetector: подгружаем Quagga2 (оптимально для 1D штрихкодов)
+      // 2) Для iOS Safari / браузеров без BarcodeDetector: быстрый цикл Quagga2 с ротацией 0°/90°/180°/270° и зелёным фильтром
       const Q = await ensureQuagga();
       if (!barcodeCameraStream) return;
 
       if (Q) {
-        const frameCanvas = document.createElement('canvas');
-        const frameCtx = frameCanvas.getContext('2d', { willReadFrequently: true });
         let lastRun = 0;
-        let lastCandidate = '';
-        let sameCount = 0;
+        let stepIdx = 0;
+        let inFlight = false;
+        // Чередуем углы и зелёный канал: 0° контраст, 90° контраст (боком), 0° зелёный, 180° контраст (перевёрнутый), 270° контраст (боком), 90° зелёный
+        const pipeline = [
+          { angle: 0,   mode: 'contrast' },
+          { angle: 90,  mode: 'contrast' },
+          { angle: 0,   mode: 'green_boost' },
+          { angle: 180, mode: 'contrast' },
+          { angle: 270, mode: 'contrast' },
+          { angle: 90,  mode: 'green_boost' }
+        ];
 
         const scanQuaggaFrame = async (ts) => {
           if (!barcodeCameraStream) return;
-          if (ts - lastRun >= 260 && video.readyState >= 2 && video.videoWidth > 0) {
+          if (!inFlight && ts - lastRun >= 110 && video.readyState >= 2 && video.videoWidth > 0) {
+            inFlight = true;
             lastRun = ts;
-            const vw = video.videoWidth;
-            const vh = video.videoHeight;
-            const cropH = Math.max(120, Math.round(vh * 0.42));
-            const cropY = Math.round((vh - cropH) / 2);
-            const targetW = Math.min(vw, 960);
-            const targetH = Math.round((targetW / vw) * cropH);
-
-            frameCanvas.width = targetW;
-            frameCanvas.height = targetH;
-            frameCtx.filter = 'contrast(135%) grayscale(100%)';
-            frameCtx.drawImage(video, 0, cropY, vw, cropH, 0, 0, targetW, targetH);
-
-            const code = await decodeImageWithQuagga(frameCanvas.toDataURL('image/jpeg', 0.85));
-            if (code) {
-              if (code === lastCandidate) {
-                sameCount++;
-              } else {
-                lastCandidate = code;
-                sameCount = 1;
-              }
-              // Подтверждаем 2 совпадения подряд, чтобы исключить ложные срабатывания
-              if (sameCount >= 2) {
+            try {
+              const roi = captureCenterSquareRoi(560);
+              const cfg = pipeline[stepIdx % pipeline.length];
+              stepIdx++;
+              const proc = buildProcessedBarcodeCanvas(roi, cfg.angle, cfg.mode);
+              const code = await decodeImageWithQuagga(proc.toDataURL('image/jpeg', 0.82), 560);
+              if (code) {
                 await processScannedBarcode(code);
+                inFlight = false;
                 return;
               }
-            }
+            } catch (_) {}
+            inFlight = false;
           }
           if (barcodeCameraStream) barcodeScanTimer = requestAnimationFrame(scanQuaggaFrame);
         };
