@@ -131,31 +131,6 @@
     }
     #clear-search:hover { color: #fff; }
 
-    /* Голосовой поиск: индикатор записи */
-    #voice-search-btn {
-      position: absolute;
-      right: 2.6rem;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
-      z-index: 2;
-    }
-    #voice-search-btn[aria-pressed="true"] #voice-icon path {
-      stroke: var(--accent);
-      transition: stroke 0.15s ease;
-    }
-    #voice-search-btn.recording #voice-icon {
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.08); opacity: 0.85; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
     @keyframes fadeInDown {
       from { opacity: 0; transform: translateY(-20px); }
       to { opacity: 1; transform: translateY(0); }
@@ -254,11 +229,15 @@
       position: fixed;
       bottom: 1rem;
       right: 1rem;
-      z-index: 1001;
+      z-index: 3100;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      transition: bottom 0.3s ease;
+    }
+    body.keyboard-open #menu-wrapper {
+      bottom: calc(33vh + 0.75rem);
     }
 
     #menu-toggle, #flashlight-btn, #barcode-scan-btn, #ocr-btn {
@@ -962,15 +941,6 @@
                autocapitalize="off" spellcheck="false" aria-label="Поиск" />
         <button id="clear-search" type="button" aria-label="Очистить поиск">×</button>
 
-        <!-- Кнопка голосового поиска -->
-        <button id="voice-search-btn" type="button" aria-label="Голосовой поиск" aria-pressed="false"
-                style="position:absolute; right:2.6rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:4px;">
-          <svg id="voice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M19 11v1a7 7 0 0 1-14 0v-1" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 19v3" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
       </div>
     </div>
   </div>
@@ -1130,7 +1100,10 @@
       <div id="barcode-result" aria-live="polite"></div>
       <div id="barcode-assign-area">
         <p>Этот штрихкод ещё не связан с товаром. Выберите товар:</p>
-        <input id="barcode-product-search" type="search" placeholder="Поиск товара по названию или артикулу" autocomplete="off">
+        <div style="position:relative;margin:6px 0 10px;">
+          <input id="barcode-product-search" type="text" placeholder="Поиск товара по названию или артикулу" autocomplete="off" style="margin:0;padding-right:42px;">
+          <button id="barcode-product-search-clear" type="button" aria-label="Очистить поиск товара" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;">×</button>
+        </div>
         <select id="barcode-product-select"><option value="">Сначала загрузите список товаров</option></select>
         <button id="barcode-assign" type="button">Сохранить связь в базу</button>
       </div>
@@ -1181,8 +1154,9 @@
       <!-- Блок 3: Список сохранённых штрихкодов с поиском и редактированием -->
       <div class="bcdb-card">
         <h3>📋 Сохранённые штрихкоды</h3>
-        <div class="bcdb-row">
-          <input id="bcdb-search" type="search" placeholder="Поиск по штрихкоду или названию…">
+        <div class="bcdb-row" style="position:relative;">
+          <input id="bcdb-search" type="text" placeholder="Поиск по штрихкоду или названию…" style="padding-right:38px;">
+          <button id="bcdb-search-clear" type="button" aria-label="Очистить поиск" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;">×</button>
         </div>
         <div id="bcdb-list"></div>
       </div>
@@ -1537,6 +1511,7 @@
     activeInput = input;
     if (!input) {
       keyboard.classList.remove("show");
+      document.body.classList.remove("keyboard-open");
       document.getElementById("content").classList.remove("with-keyboard");
       return;
     }
@@ -1546,6 +1521,7 @@
     if (parentCard) parentCard.classList.add("active-input-card");
 
     keyboard.classList.add("show");
+    document.body.classList.add("keyboard-open");
     document.getElementById("content").classList.add("with-keyboard");
     setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   }
@@ -2539,274 +2515,6 @@
     bindSettingsUI();
   }
 
-  // Голосовой поиск
-  (function() {
-    const searchInput = document.getElementById('search');
-    const voiceBtn = document.getElementById('voice-search-btn');
-    if (!searchInput) return;
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition || !voiceBtn) {
-      if (voiceBtn) voiceBtn.style.display = 'none';
-      return;
-    }
-
-    const NUMBER_WORDS = {
-      "ноль":"0","один":"1","два":"2","три":"3","четыре":"4","пять":"5",
-      "шесть":"6","семь":"7","восемь":"8","девять":"9","десять":"10",
-      "одна":"1","две":"2","третий":"3","первый":"1","второй":"2"
-    };
-
-    function preprocessFinalText(s) {
-      if (!s) return "";
-      let t = String(s).toLowerCase().trim();
-      t = t.replace(/([а-яё]+)/gi, (m) => {
-        const w = m.toLowerCase();
-        return NUMBER_WORDS[w] !== undefined ? NUMBER_WORDS[w] : m;
-      });
-      t = t.replace(/(шт|штук|бут|бутылка|бутылки|бутылок|упак|упаковка|литр|л)/gi, ' ');
-      t = t.replace(/[^0-9a-zа-яё\s\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-      return t;
-    }
-
-    function normForCompare(s) {
-      return String(s || '')
-        .toLowerCase()
-        .replace(/ё/g, 'е')
-        .replace(/[^a-z0-9а-яё]/gi, '')
-        .trim();
-    }
-
-    function levenshtein(a, b) {
-      a = String(a); b = String(b);
-      if (a === b) return 0;
-      const al = a.length, bl = b.length;
-      if (al === 0) return bl;
-      if (bl === 0) return al;
-      const v0 = new Array(bl + 1), v1 = new Array(bl + 1);
-      for (let j = 0; j <= bl; j++) v0[j] = j;
-      for (let i = 0; i < al; i++) {
-        v1[0] = i + 1;
-        for (let j = 0; j < bl; j++) {
-          const cost = a[i] === b[j] ? 0 : 1;
-          v1[j + 1] = Math.min(v1[j] + 1, v0[j + 1] + 1, v0[j] + cost);
-        }
-        for (let j = 0; j <= bl; j++) v0[j] = v1[j];
-      }
-      return v1[bl];
-    }
-
-    function similarityScore(a, b) {
-      a = String(a || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
-      b = String(b || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-яё]/gi, '');
-      if (!a || !b) return 0;
-      const dist = levenshtein(a, b);
-      const maxLen = Math.max(a.length, b.length);
-      return Math.max(0, 1 - dist / maxLen);
-    }
-
-    function findClosestMatches(query, items, limit = 6) {
-      const qRaw = preprocessFinalText(query);
-      if (!qRaw) return [];
-      const qTokens = qRaw.split(/\s+/).filter(Boolean);
-
-      function stripVowels(s) { return String(s || '').toLowerCase().replace(/[аеёиоуыэюя]/g, ''); }
-      function oToA(s) { return String(s || '').toLowerCase().replace(/о/g, 'а'); }
-      function phoneticNormalize(s) {
-        if (!s) return s;
-        let t = String(s).toLowerCase().replace(/ё/g, 'е');
-        t = t.replace(/[ф]/g, 'в').replace(/[п]/g, 'б').replace(/[к]/g, 'г')
-             .replace(/[т]/g, 'д').replace(/[с]/g, 'з').replace(/[ш]/g, 'ж').replace(/[щ]/g, 'ч');
-        return t.replace(/[^а-я0-9]/g, '');
-      }
-      function latinToCyrillicLocal(s) {
-        if (!s) return s;
-        let t = String(s).toLowerCase().trim();
-        if (!/[a-z]/i.test(t)) return t;
-        const map = [
-          ['shch','щ'], ['sch','щ'], ['yo','ё'], ['yu','ю'], ['ya','я'],
-          ['zh','ж'], ['kh','х'], ['ch','ч'], ['sh','ш'], ['ts','ц'],
-          ['ye','е'], ['yi','й'],
-          ['a','а'], ['b','б'], ['c','к'], ['d','д'], ['e','е'], ['f','ф'],
-          ['g','г'], ['h','х'], ['i','и'], ['j','й'], ['k','к'], ['l','л'],
-          ['m','м'], ['n','н'], ['o','о'], ['p','п'], ['q','к'], ['r','р'],
-          ['s','с'], ['t','т'], ['u','у'], ['v','в'], ['w','в'], ['x','кс'],
-          ['y','й'], ['z','з']
-        ];
-        t = t.replace(/[^a-z0-9\s\.\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-        for (const [k, v] of map) {
-          t = t.replace(new RegExp(k, 'gi'), v);
-        }
-        return t.replace(/\s+/g, ' ').trim();
-      }
-
-      const qLatin = /[a-z]/i.test(qRaw);
-      const qCyrFromLatin = qLatin ? latinToCyrillicLocal(qRaw) : null;
-      const qNoVowels = stripVowels(qRaw);
-      const qOtoA = oToA(qRaw);
-      const qNoVowelsCyr = qCyrFromLatin ? stripVowels(qCyrFromLatin) : null;
-      const qOtoACyr = qCyrFromLatin ? oToA(qCyrFromLatin) : null;
-      const qPhonetic = phoneticNormalize(qRaw);
-      const qPhoneticCyr = qCyrFromLatin ? phoneticNormalize(qCyrFromLatin) : null;
-
-      const results = (items || []).map(item => {
-        const name = String(item.name || '');
-        const code = String(item.code || '');
-        const nameNorm = normForCompare(name);
-        const codeNorm = normForCompare(code);
-        const nameTokens = preprocessFinalText(name).split(/\s+/).filter(Boolean);
-
-        let tokenMatches = 0;
-        qTokens.forEach(t => {
-          if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches++;
-          if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.8;
-        });
-        if (qCyrFromLatin) {
-          qCyrFromLatin.split(/\s+/).filter(Boolean).forEach(t => {
-            if (nameTokens.some(nt => nt.includes(t) || t.includes(nt))) tokenMatches += 0.9;
-            if (codeNorm.includes(t) || t.includes(codeNorm)) tokenMatches += 0.6;
-          });
-        }
-        const tokenScore = tokenMatches / Math.max(qTokens.length, 1);
-
-        const compactQ = qRaw.replace(/\s+/g, '');
-        const compactQCyr = qCyrFromLatin ? qCyrFromLatin.replace(/\s+/g, '') : null;
-        const substrBonus = (nameNorm.includes(compactQ) || codeNorm.includes(compactQ) || (compactQCyr && nameNorm.includes(compactQCyr))) ? 0.25 : 0;
-
-        const simCandidates = [
-          similarityScore(qRaw, name),
-          similarityScore(qNoVowels, stripVowels(name)),
-          similarityScore(qOtoA, oToA(name))
-        ];
-        if (qCyrFromLatin) {
-          simCandidates.push(similarityScore(qCyrFromLatin, name));
-          simCandidates.push(similarityScore(qNoVowelsCyr, stripVowels(name)));
-          simCandidates.push(similarityScore(qOtoACyr, oToA(name)));
-        }
-        try {
-          simCandidates.push(similarityScore(qPhonetic, phoneticNormalize(name)));
-          if (qPhoneticCyr) simCandidates.push(similarityScore(qPhoneticCyr, phoneticNormalize(name)));
-        } catch (e) {}
-
-        const simName = Math.max(...simCandidates, 0);
-        const simCode = Math.max(similarityScore(qRaw, code), qCyrFromLatin ? similarityScore(qCyrFromLatin, code) : 0);
-
-        let numBonus = 0;
-        const qNumMatch = (qRaw + (qCyrFromLatin || '')).match(/(\d+)/);
-        if (qNumMatch) {
-          const qnum = qNumMatch[1];
-          if (String(item.name).includes(qnum) || String(item.code).includes(qnum)) numBonus = 0.35;
-        }
-
-        const score = Math.max(simName, simCode) * 0.55 + tokenScore * 0.30 + substrBonus + numBonus;
-        return { item, score };
-      });
-
-      return results
-        .filter(r => r.score > 0.12)
-        .sort((a,b) => b.score - a.score)
-        .slice(0, limit);
-    }
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'ru-RU';
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-    recognition.continuous = false;
-
-    let isRecording = false;
-
-    function setRecordingState(on) {
-      isRecording = !!on;
-      voiceBtn.setAttribute('aria-pressed', String(isRecording));
-      if (isRecording) {
-        voiceBtn.classList.add('recording');
-        voiceBtn.setAttribute('title', 'Говорите, запись идёт');
-      } else {
-        voiceBtn.classList.remove('recording');
-        voiceBtn.setAttribute('title', 'Голосовой поиск');
-      }
-    }
-
-    voiceBtn.addEventListener('click', () => {
-      if (!isRecording) {
-        try {
-          recognition.start();
-          setRecordingState(true);
-        } catch (err) {
-          console.error('SpeechRecognition start error', err);
-          alert('Не удалось запустить голосовой ввод');
-        }
-      } else {
-        recognition.stop();
-        setRecordingState(false);
-      }
-    });
-
-    recognition.addEventListener('result', (ev) => {
-      let interim = '';
-      let final = '';
-      for (let i = 0; i < ev.results.length; i++) {
-        const res = ev.results[i];
-        if (res.isFinal) final += res[0].transcript;
-        else interim += res[0].transcript;
-      }
-
-      const displayText = (final || interim).trim();
-      searchInput.value = displayText;
-      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-      if (!final || !final.trim()) return;
-
-      const finalText = final.trim();
-      const pre = preprocessFinalText(finalText);
-      const items = Array.isArray(allItems) ? allItems : [];
-      const normQuery = normForCompare(pre);
-      const exactMatches = items.filter(it => normForCompare(it.name || '') === normQuery);
-
-      if (exactMatches.length > 0) {
-        searchInput.value = finalText;
-        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-        try {
-          if (typeof window.openItem === 'function') window.openItem(exactMatches[0]);
-          else if (typeof window.openFirstItemIfNeeded === 'function') window.openFirstItemIfNeeded([exactMatches[0]]);
-          else if (typeof window.renderItems === 'function') window.renderItems([exactMatches[0]]);
-        } catch (e) {}
-        return;
-      }
-
-      const matches = findClosestMatches(pre, items, 8);
-      if (!matches || matches.length === 0) return;
-
-      const best = matches[0];
-      if (best.score >= 0.35) {
-        searchInput.value = finalText;
-        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-        try {
-          if (typeof window.openItem === 'function') window.openItem(best.item);
-          else if (typeof window.openFirstItemIfNeeded === 'function') window.openFirstItemIfNeeded([best.item]);
-          else if (typeof window.renderItems === 'function') window.renderItems([best.item]);
-        } catch (e) {}
-      }
-    });
-
-    recognition.addEventListener('end', () => setRecordingState(false));
-    recognition.addEventListener('error', (e) => {
-      setRecordingState(false);
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        alert('Доступ к микрофону запрещён. Разрешите доступ в настройках браузера.');
-      } else {
-        alert('Ошибка голосового ввода: ' + (e.error || 'unknown'));
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') {
-        voiceBtn.click();
-      }
-    });
-  })();
-
   /* ===== RECOUNT PRO: сканер штрихкодов (автозапуск, распознавание, автозакрытие) ===== */
   const BARCODE_DB_NAME = 'RecountProBarcodeDB';
   const BARCODE_DB_VERSION = 1;
@@ -2931,6 +2639,11 @@
     card.scrollIntoView({behavior:'smooth',block:'center'});
     const input=card.querySelector('input[data-code]');
     if(input){
+      const curVal = String(input.value || '').trim();
+      if (!curVal.endsWith('+')) {
+        input.value = curVal + '+';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       try{input.focus({preventScroll:true});}catch(_){input.focus();}
       input.click();
     }
@@ -3268,12 +2981,8 @@
 
         document.getElementById('barcode-assign-area').style.display='block';
         const searchBox = document.getElementById('barcode-product-search');
-        if (searchBox && link.productName) {
-          searchBox.value = link.productName;
-          populateBarcodeProductSelect(link.productName);
-        } else {
-          populateBarcodeProductSelect();
-        }
+        if (searchBox) searchBox.value = '';
+        populateBarcodeProductSelect('');
         setBarcodeStatus(`В базе: «${link.productName || 'товар'}», но точного совпадения в текущем списке нет. Выберите вручную:`,'error');
         return;
       }
@@ -3284,7 +2993,9 @@
         return;
       }
       document.getElementById('barcode-assign-area').style.display='block';
-      populateBarcodeProductSelect();
+      const searchBoxNew = document.getElementById('barcode-product-search');
+      if (searchBoxNew) searchBoxNew.value = '';
+      populateBarcodeProductSelect('');
       setBarcodeStatus(`Новый штрихкод ${barcode}. Выберите товар, чтобы сохранить связь.` ,'error');
     }catch(error){
       console.error(error);
@@ -3723,6 +3434,11 @@
     document.getElementById('barcode-close')?.addEventListener('click',closeBarcodeScanner);
     document.getElementById('barcode-assign')?.addEventListener('click',saveBarcodeLink);
     document.getElementById('barcode-product-search')?.addEventListener('input',event=>populateBarcodeProductSelect(event.target.value));
+    document.getElementById('barcode-product-search-clear')?.addEventListener('click',()=>{
+      const box = document.getElementById('barcode-product-search');
+      if (box) { box.value = ''; box.focus(); }
+      populateBarcodeProductSelect('');
+    });
     document.getElementById('barcode-manual')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookupManualBarcode();}});
     document.getElementById('barcode-modal')?.addEventListener('click',event=>{if(event.target.id==='barcode-modal')closeBarcodeScanner();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape' && document.getElementById('barcode-modal').classList.contains('open'))closeBarcodeScanner();});
@@ -3770,6 +3486,11 @@
     });
     document.getElementById('bcdb-search')?.addEventListener('input', (e) => {
       renderBarcodeDbList(e.target.value);
+    });
+    document.getElementById('bcdb-search-clear')?.addEventListener('click', () => {
+      const box = document.getElementById('bcdb-search');
+      if (box) { box.value = ''; box.focus(); }
+      renderBarcodeDbList('');
     });
     document.getElementById('bcdb-export-btn')?.addEventListener('click', async () => {
       const all = await barcodeDBGetAll();
