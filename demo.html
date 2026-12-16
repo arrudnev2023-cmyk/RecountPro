@@ -15,29 +15,7 @@
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RecountPro</title>
 
-  <!-- 🔥 Проверка авторизации и таймера -->
-  <script>
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
-    const loginTime = localStorage.getItem("loginTime");
-
-    if (!isLoggedIn || !loginTime) {
-      window.location.href = "login1.html";
-    }
-
-    const now = Date.now();
-    const diff = now - Number(loginTime);
-
-    if (diff > 7200000) {
-      localStorage.removeItem("isLoggedIn");
-      localStorage.removeItem("loginTime");
-      window.location.href = "login1.html";
-    }
-
-    localStorage.setItem("loginTime", Date.now());
-  </script>
-  <!-- 🔥 Конец проверки -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -240,7 +218,7 @@
       bottom: calc(33vh + 0.75rem);
     }
 
-    #menu-toggle, #flashlight-btn, #barcode-scan-btn, #ocr-btn {
+    #menu-toggle, #flashlight-btn, #barcode-scan-btn, #calculator-btn, #ocr-btn {
       background: linear-gradient(135deg, #6a11cb, #2575fc);
       color: #fff;
       border: none;
@@ -257,22 +235,119 @@
       justify-content: center;
     }
 
-    #menu-toggle svg, #flashlight-btn svg, #barcode-scan-btn svg {
+    #menu-toggle svg, #flashlight-btn svg, #barcode-scan-btn svg, #calculator-btn svg {
       display: block;
       width: 22px;
       height: 22px;
       fill: #fff;
     }
 
-    #menu-toggle:hover, #flashlight-btn:hover, #barcode-scan-btn:hover {
+    #menu-toggle:hover, #flashlight-btn:hover, #barcode-scan-btn:hover, #calculator-btn:hover {
       transform: translateY(-3px) scale(1.03);
       box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 18px rgba(37,117,252,0.8);
     }
 
-    #menu-toggle:active, #flashlight-btn:active, #barcode-scan-btn:active {
+    #menu-toggle:active, #flashlight-btn:active, #barcode-scan-btn:active, #calculator-btn:active {
       transform: translateY(0) scale(0.98);
       box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
     }
+
+    /* Компактный калькулятор снизу (только целые числа) */
+    #calculator-sheet {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3200;
+      background: #141923;
+      color: #fff;
+      border-top: 1px solid #394154;
+      border-radius: 18px 18px 0 0;
+      padding: 10px 12px 12px;
+      box-sizing: border-box;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.7);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #calculator-sheet.open { display: block; }
+    .calc-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0c1018;
+      border: 1px solid #2b3548;
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .calc-screen-texts {
+      text-align: left;
+      overflow: hidden;
+      flex: 1;
+    }
+    #calc-expr {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 16px;
+    }
+    #calc-result {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+    .calc-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .calc-insert-btn {
+      border: none;
+      border-radius: 9px;
+      background: #0d9b71;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      cursor: pointer;
+      display: none;
+    }
+    .calc-insert-btn.show { display: inline-flex; align-items: center; }
+    .calc-close-btn {
+      background: #262f42;
+      border: none;
+      color: #cbd5e1;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .calc-grid button {
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #222a3a;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+    .calc-grid button:active { background: #334155; transform: scale(0.96); }
+    .calc-grid button.calc-op { background: #2d1f4e; color: #c4b5fd; }
+    .calc-grid button.calc-clear { background: #3f1d28; color: #fda4af; }
+    .calc-grid button.calc-eq { background: linear-gradient(135deg, #6a11cb, #2575fc); color: #fff; }
 
     #menu-actions {
       display: none;
@@ -382,156 +457,6 @@
     .bcdb-mini-btn{border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:#fff}
     .bcdb-edit-form{display:flex;flex-direction:column;gap:6px}
     .bcdb-edit-form input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #4b5563;background:#161d2e;color:#fff;font-size:14px}
-
-    /* ===== Модальное окно Настроек ===== */
-    #settings-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100002;
-      background: rgba(0, 0, 0, 0.85);
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      box-sizing: border-box;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    #settings-modal.open { display: flex; }
-    #settings-panel {
-      width: min(560px, 100%);
-      max-height: calc(100dvh - 24px);
-      max-height: calc(100vh - 24px);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: #151923;
-      color: #fff;
-      border: 1px solid #394154;
-      border-radius: 18px;
-      padding: 16px;
-      box-sizing: border-box;
-      box-shadow: 0 20px 70px rgba(0,0,0,0.6);
-    }
-    .stg-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #2b3446;
-    }
-    .stg-header h2 { margin: 0; font-size: 1.2rem; color: #fff; }
-    .stg-section {
-      background: #1b2333;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .stg-section h3 {
-      margin: 0 0 8px;
-      font-size: 0.96rem;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stg-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .stg-chip {
-      background: #0f1420;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.18s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .stg-chip:hover { border-color: #6366f1; color: #fff; }
-    .stg-chip.active {
-      background: linear-gradient(135deg, rgba(106,17,203,0.35), rgba(37,117,252,0.35));
-      border-color: #818cf8;
-      color: #fff;
-      box-shadow: 0 0 0 1px rgba(129,140,248,0.4);
-    }
-    .stg-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-    .stg-row label {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-    }
-    .stg-color-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .stg-color-box input[type="color"] {
-      width: 40px;
-      height: 34px;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      background: none;
-      padding: 2px;
-      cursor: pointer;
-    }
-    .stg-btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: #334155;
-      min-height: 40px;
-    }
-    .stg-btn-primary { background: linear-gradient(135deg, #6a11cb, #2575fc); }
-    .stg-btn-danger { background: #dc2626; }
-    .stg-switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-    .stg-switch input { opacity: 0; width: 0; height: 0; }
-    .stg-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #334155;
-      transition: .25s;
-      border-radius: 26px;
-    }
-    .stg-slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .25s;
-      border-radius: 50%;
-    }
-    .stg-switch input:checked + .stg-slider { background-color: #22c55e; }
-    .stg-switch input:checked + .stg-slider:before { transform: translateX(20px); }
 
     /* ===== Форматы карточек товаров ===== */
     body.card-compact .item {
@@ -962,6 +887,22 @@
   <div id="menu-wrapper">
     <div style="display:flex; gap:0.5rem;">
       <div style="display:flex; gap:0.5rem;">
+        <button id="calculator-btn" type="button" aria-label="Калькулятор">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="2.5" width="14" height="19" rx="2.5" stroke="white" stroke-width="2" fill="none"/>
+            <rect x="8" y="5.5" width="8" height="3.5" rx="0.8" stroke="white" stroke-width="1.6" fill="none"/>
+            <circle cx="8.5" cy="12" r="1" fill="white"/>
+            <circle cx="12" cy="12" r="1" fill="white"/>
+            <circle cx="15.5" cy="12" r="1" fill="white"/>
+            <circle cx="8.5" cy="15.2" r="1" fill="white"/>
+            <circle cx="12" cy="15.2" r="1" fill="white"/>
+            <circle cx="15.5" cy="15.2" r="1" fill="white"/>
+            <circle cx="8.5" cy="18.4" r="1" fill="white"/>
+            <circle cx="12" cy="18.4" r="1" fill="white"/>
+            <circle cx="15.5" cy="18.4" r="1" fill="white"/>
+          </svg>
+        </button>
+
         <button id="flashlight-btn" aria-label="Flashlight">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <g stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1010,13 +951,14 @@
     "></div>
 
     <div id="menu-actions">
+      <button type="button" onclick="window.location.href='login1.html'"> 🏠 Меню (логин1)</button>
+      <button type="button" onclick="window.location.href='login1.html#loss-tables-section'"> 📉 Таблицы потерь</button>
       <button onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
       <button onclick="exportPDF()"> Скачать ЛР</button>
       <button onclick="showSummaryModal()"> Итог</button>
       <button onclick="clearRecount()"> Очистить пересчёт</button>
       <button type="button" onclick="openBarcodeDbModal()"> База штрихкодов</button>
-      <button type="button" onclick="openSchedulesModal()"> 📊 Графики</button>
-      <button type="button" onclick="openSettingsModal()"> ⚙️ Настройки</button>
+      <button type="button" onclick="openSchedulesModal()"> 📊 Графики потерь</button>
     </div>
   </div>
 
@@ -1227,119 +1169,41 @@
   </section>
 
 
-  <!-- Модальное окно 3: Настройки интерфейса и звука -->
-  <section id="settings-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div id="settings-panel">
-      <div class="stg-header">
-        <h2 id="settings-title">⚙️ Настройки RecountPro</h2>
-        <button id="stg-close-top" type="button" style="background:none;border:none;color:#94a3b8;font-size:1.3rem;cursor:pointer;">✖</button>
+    <!-- Компактный нижний калькулятор (только целые числа) -->
+  <section id="calculator-sheet" aria-hidden="true" role="dialog" aria-label="Калькулятор">
+    <div class="calc-top-bar">
+      <div class="calc-screen-texts">
+        <div id="calc-expr"></div>
+        <div id="calc-result">0</div>
       </div>
+      <div class="calc-top-actions">
+        <button type="button" class="calc-insert-btn" id="calc-insert-btn">Вставить</button>
+        <button type="button" class="calc-close-btn" id="calc-close-btn" aria-label="Закрыть калькулятор">✖</button>
+      </div>
+    </div>
+    <div class="calc-grid" id="calc-grid">
+      <button type="button" class="calc-clear" data-calc="C">C</button>
+      <button type="button" class="calc-op" data-calc="BS">⌫</button>
+      <button type="button" class="calc-op" data-calc="/">÷</button>
+      <button type="button" class="calc-op" data-calc="*">×</button>
 
-      <!-- 1. Фон приложения -->
-      <div class="stg-section">
-        <h3>🌌 Фон приложения</h3>
-        <div class="stg-grid" id="stg-bg-options">
-          <button type="button" class="stg-chip" data-bg="gradient">🌈 Живой градиент</button>
-          <button type="button" class="stg-chip" data-bg="dark">🌑 Глубокий тёмный</button>
-          <button type="button" class="stg-chip" data-bg="indigo">🌌 Ночной индиго</button>
-          <button type="button" class="stg-chip" data-bg="grid">📐 Рабочая сетка</button>
-          <button type="button" class="stg-chip" data-bg="solid">🎨 Свой цвет</button>
-          <button type="button" class="stg-chip" data-bg="image">🖼 Своё фото</button>
-        </div>
-        <div class="stg-row" id="stg-bg-color-row" style="display:none;">
-          <label for="stg-bg-color">Цвет фона:</label>
-          <div class="stg-color-box">
-            <input type="color" id="stg-bg-color" value="#0f172a">
-          </div>
-        </div>
-        <div class="stg-row" id="stg-bg-image-row" style="display:none;">
-          <button type="button" class="stg-btn stg-btn-primary" id="stg-bg-upload-btn" style="flex:1;">Выбрать картинку с телефона</button>
-          <button type="button" class="stg-btn stg-btn-danger" id="stg-bg-clear-btn">Убрать</button>
-          <input type="file" id="stg-bg-file" accept="image/*" style="display:none;">
-        </div>
-      </div>
+      <button type="button" data-calc="7">7</button>
+      <button type="button" data-calc="8">8</button>
+      <button type="button" data-calc="9">9</button>
+      <button type="button" class="calc-op" data-calc="-">−</button>
 
-      <!-- 2. Формат карточек -->
-      <div class="stg-section">
-        <h3>🗂 Формат карточек товаров</h3>
-        <div class="stg-grid" id="stg-card-options">
-          <button type="button" class="stg-chip" data-card="standard">📋 Стандартный</button>
-          <button type="button" class="stg-chip" data-card="compact">⚡ Компактный</button>
-          <button type="button" class="stg-chip" data-card="large">🔍 Крупный шрифт</button>
-          <button type="button" class="stg-chip" data-card="glass">🪟 Полупрозрачный</button>
-          <button type="button" class="stg-chip" data-card="light" style="grid-column: span 2;">☀️ Светлые карточки (для яркого света)</button>
-        </div>
-      </div>
+      <button type="button" data-calc="4">4</button>
+      <button type="button" data-calc="5">5</button>
+      <button type="button" data-calc="6">6</button>
+      <button type="button" class="calc-op" data-calc="+">+</button>
 
-      <!-- 3. Цвета кастомной клавиатуры -->
-      <div class="stg-section">
-        <h3>⌨️ Цвета кастомной клавиатуры</h3>
-        <div class="stg-grid" id="stg-kb-options">
-          <button type="button" class="stg-chip" data-kb="dark">🖤 Классическая тёмная</button>
-          <button type="button" class="stg-chip" data-kb="purple">💜 Неон-фиолет</button>
-          <button type="button" class="stg-chip" data-kb="emerald">💚 Изумрудная</button>
-          <button type="button" class="stg-chip" data-kb="light">🤍 Светлая</button>
-          <button type="button" class="stg-chip" data-kb="custom" style="grid-column: span 2;">🎨 Свои цвета кнопок и подложки</button>
-        </div>
-        <div id="stg-kb-custom-row" style="display:none; margin-top:10px; padding-top:8px; border-top:1px solid #2b3446;">
-          <div class="stg-row">
-            <label for="stg-kb-bg">Подложка клавиатуры:</label>
-            <input type="color" id="stg-kb-bg" value="#111111">
-          </div>
-          <div class="stg-row">
-            <label for="stg-kb-btn">Цвет кнопок:</label>
-            <input type="color" id="stg-kb-btn" value="#333333">
-          </div>
-          <div class="stg-row">
-            <label for="stg-kb-text">Цвет цифр:</label>
-            <input type="color" id="stg-kb-text" value="#ffffff">
-          </div>
-          <div class="stg-row">
-            <label for="stg-kb-fn">Кнопки «+» и «←»:</label>
-            <input type="color" id="stg-kb-fn" value="#4c1d95">
-          </div>
-        </div>
-      </div>
+      <button type="button" data-calc="1">1</button>
+      <button type="button" data-calc="2">2</button>
+      <button type="button" data-calc="3">3</button>
+      <button type="button" class="calc-eq" data-calc="=">=</button>
 
-      <!-- 4. Звук пикания и вибрация -->
-      <div class="stg-section">
-        <h3>🔊 Звук пикания и отклик</h3>
-        <div class="stg-row">
-          <label for="stg-beep-enabled">Звуковой сигнал при сканировании</label>
-          <label class="stg-switch">
-            <input type="checkbox" id="stg-beep-enabled" checked>
-            <span class="stg-slider"></span>
-          </label>
-        </div>
-        <div class="stg-grid" id="stg-beep-options" style="margin-top:10px;">
-          <button type="button" class="stg-chip" data-beep="cashier">🛒 Кассовый «Пик»</button>
-          <button type="button" class="stg-chip" data-beep="soft">🔔 Мягкий сигнал</button>
-          <button type="button" class="stg-chip" data-beep="double">⚡ Двойной «Пик-пик»</button>
-          <button type="button" class="stg-chip" data-beep="laser">📡 Лазерный ТСД</button>
-        </div>
-        <div class="stg-row" style="margin-top:10px;">
-          <label for="stg-kb-click">Тихий щелчок при нажатии клавиш</label>
-          <label class="stg-switch">
-            <input type="checkbox" id="stg-kb-click">
-            <span class="stg-slider"></span>
-          </label>
-        </div>
-        <div class="stg-row">
-          <label for="stg-vibrate">Вибрация при сканировании</label>
-          <label class="stg-switch">
-            <input type="checkbox" id="stg-vibrate" checked>
-            <span class="stg-slider"></span>
-          </label>
-        </div>
-        <div class="stg-row" style="margin-top:10px;">
-          <button type="button" class="stg-btn stg-btn-primary" id="stg-test-beep" style="width:100%;">🔊 Проверить звук пикания</button>
-        </div>
-      </div>
-
-      <div class="stg-row" style="gap:8px;">
-        <button type="button" class="stg-btn" id="stg-reset-all" style="flex:1;">Сбросить</button>
-        <button type="button" class="stg-btn stg-btn-primary" id="stg-close-bottom" style="flex:2;">Готово</button>
-      </div>
+      <button type="button" data-calc="00" style="grid-column: span 2;">00</button>
+      <button type="button" data-calc="0" style="grid-column: span 2;">0</button>
     </div>
   </section>
 
@@ -2061,7 +1925,7 @@
 
   document.getElementById("flashlight-btn").addEventListener("click", toggleFlashlight);
 
-  // ⚙️ Настройки внешнего вида, клавиатуры и звука (localStorage)
+  // ⚙️ Загрузка настроек (управляются с экрана login1.html)
   const RP_SETTINGS_KEY = "recountProSettings_v1";
   const DEFAULT_RP_SETTINGS = {
     bgMode: "gradient",
@@ -2091,15 +1955,6 @@
 
   let rpSettings = loadRpSettings();
 
-  function saveRpSettings() {
-    try {
-      localStorage.setItem(RP_SETTINGS_KEY, JSON.stringify(rpSettings));
-    } catch (e) {
-      console.warn("Не удалось сохранить настройки:", e);
-    }
-  }
-
-  // 🔊 Генератор звука пикания (Web Audio API — без внешних mp3, работает офлайн)
   let rpAudioCtx = null;
   function getRpAudioCtx() {
     if (!rpAudioCtx) {
@@ -2121,7 +1976,6 @@
     if (!ac) return;
     const now = ac.currentTime;
     const type = rpSettings.beepType || "cashier";
-
     const tone = (freq, start, dur, wave = "sine", vol = 0.25) => {
       const osc = ac.createOscillator();
       const gain = ac.createGain();
@@ -2135,16 +1989,10 @@
       osc.start(now + start);
       osc.stop(now + start + dur + 0.02);
     };
-
-    if (type === "cashier") {
-      tone(2400, 0, 0.11, "square", 0.16);
-    } else if (type === "soft") {
-      tone(880, 0, 0.09, "sine", 0.25);
-      tone(1320, 0.08, 0.12, "sine", 0.22);
-    } else if (type === "double") {
-      tone(2100, 0, 0.07, "triangle", 0.24);
-      tone(2600, 0.09, 0.08, "triangle", 0.24);
-    } else if (type === "laser") {
+    if (type === "cashier") tone(2400, 0, 0.11, "square", 0.16);
+    else if (type === "soft") { tone(880, 0, 0.09, "sine", 0.25); tone(1320, 0.08, 0.12, "sine", 0.22); }
+    else if (type === "double") { tone(2100, 0, 0.07, "triangle", 0.24); tone(2600, 0.09, 0.08, "triangle", 0.24); }
+    else if (type === "laser") {
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = "sawtooth";
@@ -2176,7 +2024,6 @@
     osc.stop(now + 0.03);
   }
 
-  // 🌌 Фон canvas + пресеты
   const canvas = document.getElementById("bg");
   const ctx = canvas.getContext("2d");
   let bgAnimId = null;
@@ -2191,36 +2038,23 @@
   window.addEventListener("resize", resizeCanvas);
 
   function drawStaticBackground() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const mode = rpSettings.bgMode;
-
-    if (mode === "dark") {
-      ctx.fillStyle = "#0b0e14";
-      ctx.fillRect(0, 0, w, h);
-    } else if (mode === "indigo") {
+    const w = canvas.width, h = canvas.height, mode = rpSettings.bgMode;
+    if (mode === "dark") { ctx.fillStyle = "#0b0e14"; ctx.fillRect(0, 0, w, h); }
+    else if (mode === "indigo") {
       const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, "#0f172a");
-      g.addColorStop(0.5, "#1e1b4b");
-      g.addColorStop(1, "#090d16");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+      g.addColorStop(0, "#0f172a"); g.addColorStop(0.5, "#1e1b4b"); g.addColorStop(1, "#090d16");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     } else if (mode === "grid") {
-      ctx.fillStyle = "#0d1117";
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.09)";
-      ctx.lineWidth = 1;
-      const step = 28;
+      ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.09)"; ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-      for (let y = 0; y <= h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      for (let x = 0; x <= w; x += 28) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = 0; y <= h; y += 28) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
       ctx.stroke();
     } else if (mode === "solid") {
-      ctx.fillStyle = rpSettings.bgColor || "#0f172a";
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = rpSettings.bgColor || "#0f172a"; ctx.fillRect(0, 0, w, h);
     } else if (mode === "image") {
-      ctx.fillStyle = "#0b0e14";
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#0b0e14"; ctx.fillRect(0, 0, w, h);
       if (rpSettings.bgImage) {
         if (bgCachedImg && bgCachedImgSrc === rpSettings.bgImage && bgCachedImg.complete) {
           drawCoverImage(bgCachedImg, w, h);
@@ -2228,9 +2062,7 @@
           const img = new Image();
           bgCachedImg = img;
           bgCachedImgSrc = rpSettings.bgImage;
-          img.onload = () => {
-            if (rpSettings.bgMode === "image") drawCoverImage(img, canvas.width, canvas.height);
-          };
+          img.onload = () => { if (rpSettings.bgMode === "image") drawCoverImage(img, canvas.width, canvas.height); };
           img.src = rpSettings.bgImage;
         }
       }
@@ -2239,53 +2071,36 @@
 
   function drawCoverImage(img, w, h) {
     const scale = Math.max(w / img.width, h / img.height);
-    const dw = img.width * scale;
-    const dh = img.height * scale;
-    const dx = (w - dw) / 2;
-    const dy = (h - dh) / 2;
-    ctx.drawImage(img, dx, dy, dw, dh);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
     ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
     ctx.fillRect(0, 0, w, h);
   }
 
   let t = 0;
   function animateBgLoop() {
-    if (rpSettings.bgMode !== "gradient") {
-      bgAnimId = null;
-      return;
-    }
+    if (rpSettings.bgMode !== "gradient") { bgAnimId = null; return; }
     if (!document.hidden) {
       t += 0.005;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       const g = ctx.createLinearGradient(0, 0, w * Math.sin(t), h * Math.cos(t * 0.7));
       g.addColorStop(0, `hsl(${(t * 40) % 360}, 80%, 55%)`);
       g.addColorStop(1, `hsl(${(t * 40 + 120) % 360}, 80%, 45%)`);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     }
     bgAnimId = requestAnimationFrame(animateBgLoop);
   }
 
   function applyRpSettings() {
-    // 1. Фон
-    if (bgAnimId) {
-      cancelAnimationFrame(bgAnimId);
-      bgAnimId = null;
-    }
-    if (rpSettings.bgMode === "gradient") {
-      animateBgLoop();
-    } else {
-      drawStaticBackground();
-    }
+    if (bgAnimId) { cancelAnimationFrame(bgAnimId); bgAnimId = null; }
+    if (rpSettings.bgMode === "gradient") animateBgLoop();
+    else drawStaticBackground();
 
-    // 2. Формат карточек
     document.body.classList.remove("card-compact", "card-large", "card-glass", "card-light");
     if (rpSettings.cardFormat && rpSettings.cardFormat !== "standard") {
       document.body.classList.add("card-" + rpSettings.cardFormat);
     }
 
-    // 3. Тема кастомной клавиатуры
     const kbEl = document.getElementById("custom-keyboard");
     if (kbEl) {
       const themes = {
@@ -2312,210 +2127,142 @@
     }
   }
 
-  function syncSettingsModalUI() {
-    document.querySelectorAll("#stg-bg-options .stg-chip").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.bg === rpSettings.bgMode);
-    });
-    const colorRow = document.getElementById("stg-bg-color-row");
-    const imgRow = document.getElementById("stg-bg-image-row");
-    if (colorRow) colorRow.style.display = rpSettings.bgMode === "solid" ? "flex" : "none";
-    if (imgRow) imgRow.style.display = rpSettings.bgMode === "image" ? "flex" : "none";
-
-    const bgColorInput = document.getElementById("stg-bg-color");
-    if (bgColorInput) bgColorInput.value = rpSettings.bgColor || "#0f172a";
-
-    document.querySelectorAll("#stg-card-options .stg-chip").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.card === rpSettings.cardFormat);
-    });
-
-    document.querySelectorAll("#stg-kb-options .stg-chip").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.kb === rpSettings.kbTheme);
-    });
-    const kbCustomRow = document.getElementById("stg-kb-custom-row");
-    if (kbCustomRow) kbCustomRow.style.display = rpSettings.kbTheme === "custom" ? "block" : "none";
-
-    const kbBg = document.getElementById("stg-kb-bg");
-    const kbBtn = document.getElementById("stg-kb-btn");
-    const kbText = document.getElementById("stg-kb-text");
-    const kbFn = document.getElementById("stg-kb-fn");
-    if (kbBg) kbBg.value = rpSettings.kbCustomBg;
-    if (kbBtn) kbBtn.value = rpSettings.kbCustomBtn;
-    if (kbText) kbText.value = rpSettings.kbCustomText;
-    if (kbFn) kbFn.value = rpSettings.kbCustomFn;
-
-    const beepChk = document.getElementById("stg-beep-enabled");
-    const kbClickChk = document.getElementById("stg-kb-click");
-    const vibChk = document.getElementById("stg-vibrate");
-    if (beepChk) beepChk.checked = !!rpSettings.beepEnabled;
-    if (kbClickChk) kbClickChk.checked = !!rpSettings.kbClick;
-    if (vibChk) vibChk.checked = !!rpSettings.vibrate;
-
-    document.querySelectorAll("#stg-beep-options .stg-chip").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.beep === rpSettings.beepType);
-    });
-  }
-
-  function openSettingsModal() {
-    const menu = document.getElementById("menu-actions");
-    if (menu) menu.style.display = "none";
-    const modal = document.getElementById("settings-modal");
-    if (!modal) return;
-    syncSettingsModalUI();
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-  }
-
-  function closeSettingsModal() {
-    const modal = document.getElementById("settings-modal");
-    if (!modal) return;
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-  }
-
-  function bindSettingsUI() {
-    document.getElementById("stg-close-top")?.addEventListener("click", closeSettingsModal);
-    document.getElementById("stg-close-bottom")?.addEventListener("click", closeSettingsModal);
-    document.getElementById("settings-modal")?.addEventListener("click", (e) => {
-      if (e.target.id === "settings-modal") closeSettingsModal();
-    });
-
-    // Фон
-    document.querySelectorAll("#stg-bg-options .stg-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        rpSettings.bgMode = btn.dataset.bg;
-        saveRpSettings();
-        syncSettingsModalUI();
-        applyRpSettings();
-      });
-    });
-
-    document.getElementById("stg-bg-color")?.addEventListener("input", (e) => {
-      rpSettings.bgColor = e.target.value;
-      rpSettings.bgMode = "solid";
-      saveRpSettings();
-      applyRpSettings();
-    });
-
-    document.getElementById("stg-bg-upload-btn")?.addEventListener("click", () => {
-      document.getElementById("stg-bg-file")?.click();
-    });
-
-    document.getElementById("stg-bg-file")?.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = "";
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        // Сжимаем картинку до 1280px, чтобы поместилась в localStorage
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 1280;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const c = document.createElement("canvas");
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          rpSettings.bgImage = c.toDataURL("image/jpeg", 0.8);
-          rpSettings.bgMode = "image";
-          saveRpSettings();
-          syncSettingsModalUI();
-          applyRpSettings();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("stg-bg-clear-btn")?.addEventListener("click", () => {
-      rpSettings.bgImage = "";
-      rpSettings.bgMode = "dark";
-      saveRpSettings();
-      syncSettingsModalUI();
-      applyRpSettings();
-    });
-
-    // Карточки
-    document.querySelectorAll("#stg-card-options .stg-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        rpSettings.cardFormat = btn.dataset.card;
-        saveRpSettings();
-        syncSettingsModalUI();
-        applyRpSettings();
-      });
-    });
-
-    // Клавиатура
-    document.querySelectorAll("#stg-kb-options .stg-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        rpSettings.kbTheme = btn.dataset.kb;
-        saveRpSettings();
-        syncSettingsModalUI();
-        applyRpSettings();
-      });
-    });
-
-    [
-      ["stg-kb-bg", "kbCustomBg"],
-      ["stg-kb-btn", "kbCustomBtn"],
-      ["stg-kb-text", "kbCustomText"],
-      ["stg-kb-fn", "kbCustomFn"]
-    ].forEach(([elId, prop]) => {
-      document.getElementById(elId)?.addEventListener("input", (e) => {
-        rpSettings[prop] = e.target.value;
-        rpSettings.kbTheme = "custom";
-        saveRpSettings();
-        applyRpSettings();
-      });
-    });
-
-    // Звук
-    document.getElementById("stg-beep-enabled")?.addEventListener("change", (e) => {
-      rpSettings.beepEnabled = e.target.checked;
-      saveRpSettings();
-    });
-
-    document.querySelectorAll("#stg-beep-options .stg-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        rpSettings.beepType = btn.dataset.beep;
-        saveRpSettings();
-        syncSettingsModalUI();
-        playScanBeep(true);
-      });
-    });
-
-    document.getElementById("stg-kb-click")?.addEventListener("change", (e) => {
-      rpSettings.kbClick = e.target.checked;
-      saveRpSettings();
-      if (rpSettings.kbClick) playKeyTick();
-    });
-
-    document.getElementById("stg-vibrate")?.addEventListener("change", (e) => {
-      rpSettings.vibrate = e.target.checked;
-      saveRpSettings();
-    });
-
-    document.getElementById("stg-test-beep")?.addEventListener("click", () => {
-      playScanBeep(true);
-    });
-
-    document.getElementById("stg-reset-all")?.addEventListener("click", () => {
-      if (!confirm("Сбросить все настройки оформления и звука на стандартные?")) return;
-      rpSettings = { ...DEFAULT_RP_SETTINGS };
-      saveRpSettings();
-      syncSettingsModalUI();
-      applyRpSettings();
-    });
-  }
-
   resizeCanvas();
   applyRpSettings();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindSettingsUI, { once: true });
-  } else {
-    bindSettingsUI();
-  }
 
-  /* ===== RECOUNT PRO: сканер штрихкодов (автозапуск, распознавание, автозакрытие) ===== */
+  // 🧮 Компактный нижний калькулятор (только целые числа)
+  (function() {
+    let calcExpr = "";
+    let calcLastResult = 0;
+    let justEvaluated = false;
+
+    const sheet = document.getElementById("calculator-sheet");
+    const exprEl = document.getElementById("calc-expr");
+    const resEl = document.getElementById("calc-result");
+    const insertBtn = document.getElementById("calc-insert-btn");
+
+    function formatIntExpr(s) {
+      return String(s || "")
+        .replace(/\*/g, "×")
+        .replace(/\//g, "÷");
+    }
+
+    function evalIntegerCalc(raw) {
+      if (!raw) return null;
+      const cleaned = String(raw).replace(/[^0-9+\-*/]/g, "").replace(/[+\-*/]+$/, "");
+      if (!cleaned) return null;
+      try {
+        const val = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof val === "number" && isFinite(val)) {
+          return Math.trunc(val);
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function updateCalcSheet() {
+      if (exprEl) exprEl.textContent = formatIntExpr(calcExpr);
+      const val = evalIntegerCalc(calcExpr);
+      if (val !== null) {
+        calcLastResult = val;
+        if (resEl) resEl.textContent = String(val);
+      } else if (!calcExpr) {
+        calcLastResult = 0;
+        if (resEl) resEl.textContent = "0";
+      }
+      if (insertBtn) {
+        insertBtn.classList.toggle("show", Boolean(activeInput));
+      }
+    }
+
+    function openCalcSheet() {
+      const menu = document.getElementById("menu-actions");
+      if (menu) menu.style.display = "none";
+      if (!sheet) return;
+      updateCalcSheet();
+      sheet.classList.add("open");
+      sheet.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCalcSheet() {
+      if (!sheet) return;
+      sheet.classList.remove("open");
+      sheet.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("calculator-btn")?.addEventListener("click", () => {
+      if (sheet?.classList.contains("open")) closeCalcSheet();
+      else openCalcSheet();
+    });
+    document.getElementById("calc-close-btn")?.addEventListener("click", closeCalcSheet);
+
+    document.getElementById("calc-grid")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-calc]");
+      if (!btn) return;
+      playKeyTick();
+      const key = btn.dataset.calc;
+
+      if (key === "C") {
+        calcExpr = "";
+        calcLastResult = 0;
+        justEvaluated = false;
+        updateCalcSheet();
+        return;
+      }
+
+      if (key === "BS") {
+        calcExpr = justEvaluated ? "" : calcExpr.slice(0, -1);
+        justEvaluated = false;
+        updateCalcSheet();
+        return;
+      }
+
+      if (key === "=") {
+        const val = evalIntegerCalc(calcExpr);
+        if (val !== null) {
+          if (exprEl) exprEl.textContent = formatIntExpr(calcExpr) + " =";
+          calcExpr = String(val);
+          calcLastResult = val;
+          if (resEl) resEl.textContent = String(val);
+          justEvaluated = true;
+        }
+        return;
+      }
+
+      const isOp = ["+", "-", "*", "/"].includes(key);
+      if (justEvaluated) {
+        calcExpr = isOp ? (String(calcLastResult) + key) : (key === "00" ? "0" : key);
+        justEvaluated = false;
+        updateCalcSheet();
+        return;
+      }
+
+      if (isOp) {
+        if (!calcExpr && key !== "-") return;
+        calcExpr = /[+\-*/]$/.test(calcExpr) ? (calcExpr.slice(0, -1) + key) : (calcExpr + key);
+      } else {
+        if (calcExpr === "0" && (key === "0" || key === "00")) return;
+        if (calcExpr === "0") calcExpr = "";
+        calcExpr += (key === "00" && !calcExpr) ? "0" : key;
+      }
+
+      updateCalcSheet();
+    });
+
+    insertBtn?.addEventListener("click", () => {
+      if (!activeInput) return;
+      const val = evalIntegerCalc(calcExpr);
+      const num = val !== null ? val : calcLastResult;
+      const cur = String(activeInput.value || "").trim();
+      if (!cur) activeInput.value = String(num);
+      else if (cur.endsWith("+") || cur.endsWith("-")) activeInput.value = cur + String(num);
+      else activeInput.value = cur + "+" + String(num);
+      activeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      closeCalcSheet();
+    });
+  })();
+
+/* ===== RECOUNT PRO: сканер штрихкодов (автозапуск, распознавание, автозакрытие) ===== */
   const BARCODE_DB_NAME = 'RecountProBarcodeDB';
   const BARCODE_DB_VERSION = 1;
   const BARCODE_STORE = 'barcodeLinks';
