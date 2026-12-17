@@ -952,10 +952,10 @@
 
     <div id="menu-actions">
       <button type="button" onclick="window.location.href='login1.html'"> 🏠 Меню</button>
-      <button type="button" onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
-      <button type="button" onclick="exportPDF()"> Скачать ЛР</button>
-      <button type="button" onclick="showSummaryModal()"> Итог</button>
-      <button type="button" onclick="clearRecount()"> Очистить пересчёт</button>
+      <button onclick="document.getElementById('upload').click()"> Загрузить ЛР</button>
+      <button onclick="exportPDF()"> Скачать ЛР</button>
+      <button onclick="showSummaryModal()"> Итог</button>
+      <button onclick="clearRecount()"> Очистить пересчёт</button>
       <button type="button" onclick="openBarcodeDbModal()"> База штрихкодов</button>
     </div>
   </div>
@@ -965,7 +965,7 @@
 
   <!-- Модальное окно для итогов -->
   <div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-       background:rgba(0,0,0,0.6); z-index:3500; justify-content:center; align-items:center;">
+       background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
     <div style="background:#fff; max-width:95%; width:95%; max-height:85%;
                 border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.4);
                 position:relative; display:flex; flex-direction:column;">
@@ -994,7 +994,7 @@
 
   <!-- Модальное окно для сессий -->
   <div id="session-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-       background:rgba(0,0,0,0.6); z-index:3500; justify-content:center; align-items:center;">
+       background:rgba(0,0,0,0.6); z-index:2000; justify-content:center; align-items:center;">
     <div style="background:#fff; max-width:600px; width:90%; max-height:80%; overflow-y:auto;
                 border-radius:12px; padding:1rem; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
       <h2 style="margin-top:0; font-size:1.2rem; color:var(--accent);">Сессии</h2>
@@ -1262,13 +1262,12 @@
   });
 
   function loadLocalka(data) {
-    const itemsList = Array.isArray(data) ? data : (Array.isArray(data && data.items) ? data.items : []);
-    const docId = (data && data.docId) ? data.docId : ("loc_" + new Date().toISOString().slice(0,10));
-    const sessionKey = "autosave_session_" + docId;
+    const currentLocalkaId = data.docId || "loc_" + new Date().toISOString().slice(0,10);
+    const sessionKey = "autosave_session_" + currentLocalkaId;
     localStorage.removeItem(sessionKey);
-    allItems = itemsList;
+    allItems = data;
     sessionValues = {};
-    window.localkaData = { docId, items: itemsList };
+    window.localkaData = data;
     render(allItems);
   }
 
@@ -1299,144 +1298,23 @@
     );
   }
 
-  function safeEvalMath(rawStr, { allowDecimals = true, truncateInt = false } = {}) {
-    let s = String(rawStr || "").replace(/,/g, ".").trim();
-    if (!s) return null;
-    if (allowDecimals) {
-      s = s.replace(/[^0-9+\-*/().]/g, "");
-    } else {
-      s = s.replace(/[^0-9+\-*/]/g, "");
-    }
-    s = s.replace(/[+\-*/]+$/, "");
-    if (!s) return null;
-
-    let pos = 0;
-    const len = s.length;
-
-    function skipWs() {
-      while (pos < len && /\s/.test(s[pos])) pos++;
-    }
-
-    function parseExpr() {
-      let val = parseTerm();
-      if (val === null) return null;
-      while (true) {
-        skipWs();
-        const ch = s[pos];
-        if (ch === "+" || ch === "-") {
-          pos++;
-          const rhs = parseTerm();
-          if (rhs === null) return null;
-          val = ch === "+" ? val + rhs : val - rhs;
-        } else {
-          break;
-        }
-      }
-      return val;
-    }
-
-    function parseTerm() {
-      let val = parseFactor();
-      if (val === null) return null;
-      while (true) {
-        skipWs();
-        const ch = s[pos];
-        if (ch === "*" || ch === "/") {
-          pos++;
-          const rhs = parseFactor();
-          if (rhs === null) return null;
-          if (ch === "/") {
-            if (!isFinite(rhs) || Math.abs(rhs) < 1e-12) return 0;
-            val = val / rhs;
-          } else {
-            val = val * rhs;
-          }
-        } else {
-          break;
-        }
-      }
-      return val;
-    }
-
-    function parseFactor() {
-      skipWs();
-      if (pos >= len) return null;
-      const ch = s[pos];
-      if (ch === "+") {
-        pos++;
-        return parseFactor();
-      }
-      if (ch === "-") {
-        pos++;
-        const v = parseFactor();
-        return v === null ? null : -v;
-      }
-      if (allowDecimals && ch === "(") {
-        pos++;
-        const inside = parseExpr();
-        skipWs();
-        if (inside === null || s[pos] !== ")") return null;
-        pos++;
-        return inside;
-      }
-      const start = pos;
-      let hasDot = false;
-      while (pos < len) {
-        const c = s[pos];
-        if (c >= "0" && c <= "9") {
-          pos++;
-        } else if (allowDecimals && c === "." && !hasDot) {
-          hasDot = true;
-          pos++;
-        } else {
-          break;
-        }
-      }
-      if (start === pos) return null;
-      const num = parseFloat(s.slice(start, pos));
-      return Number.isFinite(num) ? num : null;
-    }
-
-    const result = parseExpr();
-    if (result === null || !Number.isFinite(result)) return null;
-    return truncateInt ? Math.trunc(result) : result;
-  }
-
-  function applyCardDiffClass(card, rawValue, docQty) {
-    if (!card) return;
-    card.classList.remove("match", "missing", "excess");
-    if (!String(rawValue || "").trim()) return;
-    if (typeof docQty !== "number" || !Number.isFinite(docQty)) return;
-    const actual = safeEvalMath(rawValue, { allowDecimals: true });
-    if (actual === null) return;
-    const EPS = 1e-9;
-    const diff = actual - docQty;
-    if (Math.abs(diff) <= EPS) card.classList.add("match");
-    else if (diff < 0) card.classList.add("missing");
-    else card.classList.add("excess");
-  }
-
   function parseLines(lines) {
     const items = [];
     for (let line of lines) {
-      line = String(line || "").trim();
-      if (!/^\d+\s+\d{3,10}/.test(line)) continue;
+      line = line.trim();
+      if (!/^\d+\s+\d{4,6}/.test(line)) continue;
 
-      const match = line.match(/^(\d+)\s+(\d{3,10})\s+(.+?)\s+(\d+\*\d+|шт|кг|л|уп)?\s+([\d.,]+)\s+(.*)$/i);
+      const match = line.match(/^(\d+)\s+(\d{4,6})\s+(.+?)\s+(\d+\*\d+)?\s+([\d.,]+)\s+(.*)$/i);
       if (match) {
         const rawTail = match[6];
-        const qtyMatches = [...rawTail.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:шт|кг|л|уп)?/gi)];
-        const lastQtyStr = qtyMatches.length > 0 ? qtyMatches[qtyMatches.length - 1][1].replace(",", ".") : null;
-        const parsedQty = lastQtyStr !== null ? parseFloat(lastQtyStr) : null;
-        const docQty = Number.isFinite(parsedQty) ? parsedQty : null;
-        const parsedPrice = parseFloat(String(match[5] || "0").replace(",", "."));
-        const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+        const qtyMatches = [...rawTail.matchAll(/(\d+)\s*шт/gi)];
+        const docQty = qtyMatches.length > 0 ? parseInt(qtyMatches[qtyMatches.length - 1][1]) : null;
 
         items.push({
-          code: String(match[2]),
-          name: String(match[3] || "").trim(),
+          code: match[2],
+          name: match[3].trim(),
           unit: match[4] || '',
-          price,
+          price: parseFloat(match[5].replace(',', '.')),
           docQty
         });
       }
@@ -1458,34 +1336,33 @@
   }
 
   function render(items) {
-    const safeList = Array.isArray(items) ? items : [];
     list.innerHTML = '';
-    const frag = document.createDocumentFragment();
-    safeList.forEach(item => {
-      if (!item || !item.code) return;
+    items.forEach(item => {
       const value = sessionValues[item.code] || localStorage.getItem("qty_" + item.code) || "";
-      const priceNum = Number.isFinite(Number(item.price)) ? Number(item.price) : 0;
-      const docQtyText = (typeof item.docQty === "number" && Number.isFinite(item.docQty)) ? `${item.docQty} шт` : "—";
       const div = document.createElement("div");
       div.className = "item";
       div.dataset.code = item.code;
       div.innerHTML = `
-        <div class="field"><span class="label">Артикул:</span> ${escapeHtml(item.code)}</div>
-        <div class="field"><span class="label">Название:</span> ${escapeHtml(item.name)}</div>
-        <div class="field"><span class="label">Размерность:</span> ${escapeHtml(item.unit)}</div>
-        <div class="field"><span class="label">Цена:</span> ${priceNum.toFixed(2)} ₽</div>
-        <div class="field"><span class="label">По документам:</span> ${docQtyText}</div>
+        <div class="field"><span class="label">Артикул:</span> ${item.code}</div>
+        <div class="field"><span class="label">Название:</span> ${item.name}</div>
+        <div class="field"><span class="label">Размерность:</span> ${item.unit}</div>
+        <div class="field"><span class="label">Цена:</span> ${item.price.toFixed(2)} ₽</div>
+        <div class="field"><span class="label">По документам:</span> ${item.docQty} шт</div>
         <div class="field">
           <span class="label">Фактическое количество:</span>
-          <input type="text" data-code="${escapeHtml(item.code)}" value="${escapeHtml(value)}" inputmode="none" readonly />
+          <input type="text" data-code="${item.code}" value="${value}" inputmode="none" readonly />
         </div>
       `;
 
-      applyCardDiffClass(div, value, item.docQty);
-      frag.appendChild(div);
+      let actual = 0;
+      try { actual = Function("return " + value.replace(',', '.'))() || 0; } catch {}
+      if (actual === item.docQty) div.classList.add("match");
+      else if (actual < item.docQty) div.classList.add("missing");
+      else if (actual > item.docQty) div.classList.add("excess");
+
+      list.appendChild(div);
     });
-    list.appendChild(frag);
-    updateSummary(safeList);
+    updateSummary(allItems);
     attachInputHandlers();
   }
 
@@ -1511,40 +1388,31 @@
     setTimeout(() => input.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   }
 
-  let globalKeyboardBound = false;
   function attachInputHandlers() {
     document.querySelectorAll('input[data-code]').forEach(input => {
       input.addEventListener('focus', () => setActiveFactInput(input));
       input.addEventListener('click', () => setActiveFactInput(input));
     });
 
-    if (!globalKeyboardBound) {
-      globalKeyboardBound = true;
-      keyboard.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!activeInput) return;
-          playKeyTick();
-          const val = btn.textContent;
-          if (val === "←") {
-            activeInput.value = activeInput.value.slice(0, -1);
-          } else {
-            activeInput.value += val;
-          }
-          activeInput.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-      });
-
-      document.addEventListener("click", e => {
-        if (
-          !e.target.closest("#custom-keyboard") &&
-          !e.target.closest("#calculator-sheet") &&
-          !e.target.closest("#calculator-btn") &&
-          !e.target.matches("input[data-code]")
-        ) {
-          setActiveFactInput(null);
+    keyboard.querySelectorAll('button').forEach(btn => {
+      btn.onclick = () => {
+        if (!activeInput) return;
+        playKeyTick();
+        const val = btn.textContent;
+        if (val === "←") {
+          activeInput.value = activeInput.value.slice(0, -1);
+        } else {
+          activeInput.value += val;
         }
-      });
-    }
+        activeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+    });
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#custom-keyboard") && !e.target.matches("input[data-code]")) {
+        setActiveFactInput(null);
+      }
+    });
   }
 
   function normalize(str) {
@@ -1590,10 +1458,34 @@
       sessionValues[code] = value;
       localStorage.setItem("qty_" + code, value);
 
+      const raw = value.replace(',', '.').trim();
+      let actual = NaN;
+
+      try {
+        let safeRaw = raw;
+        if (/[\+\-\*\/]$/.test(safeRaw)) {
+          safeRaw = safeRaw.slice(0, -1);
+        }
+        if (safeRaw) {
+          actual = Function("return " + safeRaw)();
+        }
+      } catch {
+        actual = NaN;
+      }
+
       const item = allItems.find(i => i.code === code);
       const card = e.target.closest(".item");
-      if (item && card) {
-        applyCardDiffClass(card, value, item.docQty);
+      card.classList.remove("match", "missing", "excess");
+
+      if (!value) {
+      } else if (!isNaN(actual)) {
+        if (actual === item.docQty) {
+          card.classList.add("match");
+        } else if (actual < item.docQty) {
+          card.classList.add("missing");
+        } else if (actual > item.docQty) {
+          card.classList.add("excess");
+        }
       }
 
       updateSummary(allItems);
@@ -1714,7 +1606,17 @@
       const raw = input ? input.value.trim() : "";
       let actual = 0;
 
-      actual = safeEvalMath(raw, { allowDecimals: true }) || 0;
+      try {
+        let safe = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
+        if (/[\+\-\*\/]$/.test(safe)) {
+          safe = safe.slice(0, -1);
+        }
+        if (safe) {
+          actual = Function(`"use strict"; return (${safe})`)() || 0;
+        }
+      } catch {
+        actual = 0;
+      }
 
       const delta = actual - item.docQty;
       const deltaStr = formatDiffCell(delta);
@@ -1814,7 +1716,17 @@
       const raw = (input ? input.value.trim() : (sessionValues[item.code] || "")).trim();
       let actual = 0;
 
-      actual = safeEvalMath(raw, { allowDecimals: true }) || 0;
+      try {
+        let safeRaw = raw.replace(',', '.').replace(/[^0-9+\-*/().]/g, '').trim();
+        if (/[\+\-\*\/]$/.test(safeRaw)) {
+          safeRaw = safeRaw.slice(0, -1);
+        }
+        if (safeRaw) {
+          actual = Function(`"use strict"; return (${safeRaw})`)() || 0;
+        }
+      } catch {
+        actual = 0;
+      }
 
       const delta = actual - item.docQty;
       const color = delta > 0 ? "green" : (delta < 0 ? "red" : "gray");
@@ -2234,7 +2146,16 @@
     }
 
     function evalIntegerCalc(raw) {
-      return safeEvalMath(raw, { allowDecimals: false, truncateInt: true });
+      if (!raw) return null;
+      const cleaned = String(raw).replace(/[^0-9+\-*/]/g, "").replace(/[+\-*/]+$/, "");
+      if (!cleaned) return null;
+      try {
+        const val = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof val === "number" && isFinite(val)) {
+          return Math.trunc(val);
+        }
+      } catch (_) {}
+      return null;
     }
 
     function updateCalcSheet() {
@@ -2572,19 +2493,11 @@
       .replace(/"/g, '&quot;');
   }
 
-  let bcdbCache = null;
-
-  async function refreshBcdbCache() {
-    const all = await barcodeDBGetAll();
-    all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    bcdbCache = all;
-    return all;
-  }
-
-  async function renderBarcodeDbList(filter = '', forceReload = false) {
+  async function renderBarcodeDbList(filter = '') {
     const container = document.getElementById('bcdb-list');
     if (!container) return;
-    const all = (forceReload || !bcdbCache) ? await refreshBcdbCache() : bcdbCache;
+    const all = await barcodeDBGetAll();
+    all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
     const q = String(filter || '').toLowerCase().trim();
     const filtered = q
@@ -2629,7 +2542,6 @@
         card.querySelector('[data-action="del"]').onclick = async () => {
           if (!confirm(`Удалить штрихкод ${rec.barcode}?`)) return;
           await barcodeDBDelete(rec.barcode);
-          await refreshBcdbCache();
           await updateBarcodeDbCount();
           await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
           setBcdbStatus(`Штрихкод ${rec.barcode} удалён.`, 'success');
@@ -2669,7 +2581,6 @@
             productName: newName,
             updatedAt: Date.now()
           });
-          await refreshBcdbCache();
           await updateBarcodeDbCount();
           await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
           setBcdbStatus(`Запись ${newBc} обновлена.`, 'success');
@@ -2768,7 +2679,6 @@
 
     try {
       await barcodeDBBulkPut(records);
-      await refreshBcdbCache();
       await updateBarcodeDbCount();
       await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
       const extra = getBarcodeProducts().length
@@ -3141,17 +3051,16 @@
         if(formats.length){
           barcodeDetectorInstance=new BarcodeDetector({formats});
           let frameTick = 0;
-          let lastNativeRun = 0;
           let inFlight = false;
-          const scanFrame=async(ts = 0)=>{
+          const scanFrame=async()=>{
             if(!barcodeCameraStream || !barcodeDetectorInstance) return;
-            if (!inFlight && (ts - lastNativeRun >= 160) && video.readyState >= 2 && video.videoWidth > 0) {
+            if (!inFlight && video.readyState >= 2 && video.videoWidth > 0) {
               inFlight = true;
-              lastNativeRun = ts;
               try{
                 frameTick++;
-                const roi = captureCenterSquareRoi(512);
-                const target = (frameTick % 3 === 0)
+                const roi = captureCenterSquareRoi(680);
+                // Чередуем прямой кадр (для обычных/повёрнутых кодов) и усиление зелёных штрихкодов
+                const target = (frameTick % 2 === 0)
                   ? buildProcessedBarcodeCanvas(roi, 0, 'green_boost')
                   : roi;
                 const codes=await barcodeDetectorInstance.detect(target);
@@ -3320,11 +3229,8 @@
       await renderBarcodeDbList(document.getElementById('bcdb-search')?.value || '');
       setBcdbStatus(`Добавлен штрихкод ${bc} → «${name}».`, 'success');
     });
-    let bcdbSearchTimer = null;
     document.getElementById('bcdb-search')?.addEventListener('input', (e) => {
-      const val = e.target.value;
-      clearTimeout(bcdbSearchTimer);
-      bcdbSearchTimer = setTimeout(() => renderBarcodeDbList(val, false), 110);
+      renderBarcodeDbList(e.target.value);
     });
     document.getElementById('bcdb-search-clear')?.addEventListener('click', () => {
       const box = document.getElementById('bcdb-search');
@@ -3593,45 +3499,7 @@
     tbodyHtml += `</tbody>`;
     grid.innerHTML = theadHtml + tbodyHtml;
 
-    function syncSingleCellAndBanner(d, grp) {
-      const cellData = (store.cells && store.cells[d] && store.cells[d][grp]) || { val: "", plan: false, rasp: false };
-      const inp = grid.querySelector(`.sch-cell-input[data-day="${d}"][data-grp="${CSS.escape(grp)}"]`);
-      const td = inp ? inp.closest("td") : null;
-      if (td) {
-        const isTodayCell = d === today;
-        td.className = [
-          cellData.plan ? "sch-cell-plan" : "",
-          cellData.rasp ? "sch-cell-raspred" : "",
-          isTodayCell && (cellData.plan || cellData.val !== "" || cellData.rasp) ? "sch-cell-today-due" : ""
-        ].filter(Boolean).join(" ");
-        const planBtn = td.querySelector('.sch-mini-tag[data-toggle="plan"]');
-        const raspBtn = td.querySelector('.sch-mini-tag[data-toggle="rasp"]');
-        if (planBtn) planBtn.classList.toggle("active-plan", !!cellData.plan);
-        if (raspBtn) raspBtn.classList.toggle("active-rasp", !!cellData.rasp);
-      }
-      if (d === today) {
-        const dayRow = (store.cells && store.cells[today]) || {};
-        const dueGroups = [];
-        const raspGroups = [];
-        for (const g of SCHEDULE_GROUPS) {
-          const c = dayRow[g] || { val: "", plan: false, rasp: false };
-          if (c.plan || c.val !== "") dueGroups.push(c.val !== "" ? `${g} (${c.val})` : g);
-          if (c.rasp) raspGroups.push(g);
-        }
-        const banner = document.getElementById("sch-today-banner");
-        if (banner) {
-          const addrPart = store.address ? ` • <span>${escapeHtml(store.address)}</span>` : "";
-          const duePart = dueGroups.length
-            ? dueGroups.map(x => `<b>${escapeHtml(x)}</b>`).join(", ")
-            : "плановые группы на сегодня не отмечены (можно отметить в таблице ниже)";
-          const raspPart = raspGroups.length
-            ? `<br>Маркером «распред»: <span style="color:#f9a8d4;font-weight:700;">${escapeHtml(raspGroups.join(", "))}</span>`
-            : "";
-          banner.innerHTML = `<strong>${escapeHtml(store.name)}</strong>${addrPart}<br>Сегодня (${today} число) к пересчёту: ${duePart}${raspPart}`;
-        }
-      }
-    }
-
+    // Обработчики ввода и кнопок П / Р
     grid.querySelectorAll(".sch-cell-input").forEach(inp => {
       inp.addEventListener("change", (e) => {
         const d = Number(e.target.dataset.day);
@@ -3639,9 +3507,8 @@
         if (!store.cells[d]) store.cells[d] = {};
         if (!store.cells[d][grp]) store.cells[d][grp] = { val: "", plan: false, rasp: false };
         store.cells[d][grp].val = e.target.value.trim();
-        e.target.value = store.cells[d][grp].val;
         saveSchedulesState();
-        syncSingleCellAndBanner(d, grp);
+        renderSchedulesUI();
       });
     });
 
@@ -3654,7 +3521,7 @@
         if (!store.cells[d][grp]) store.cells[d][grp] = { val: "", plan: false, rasp: false };
         store.cells[d][grp][kind] = !store.cells[d][grp][kind];
         saveSchedulesState();
-        syncSingleCellAndBanner(d, grp);
+        renderSchedulesUI();
       });
     });
   }
