@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5SFLW1PW4J"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5SFLW1PW4J');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RecountPro — Пересчёт кассы</title>
+
+  <style>
+    :root {
+      --paper-bg: #f6f3ec;
+      --surface-elevated: #fffdf9;
+      --surface-subtle: #efeae0;
+      --surface-pressed: #e5dfd3;
+      --ink-primary: #181816;
+      --ink-secondary: #57534e;
+      --ink-muted: #8a847a;
+      --hairline: rgba(24, 24, 22, 0.11);
+      --hairline-strong: rgba(24, 24, 22, 0.22);
+      --accent-terracotta: #b85d3b;
+      --accent-terracotta-hover: #9e4b2c;
+      --accent-sage: #2f6b50;
+      --accent-sage-bg: rgba(47, 107, 80, 0.10);
+      --accent-red: #a63232;
+      --accent-red-bg: rgba(166, 50, 50, 0.10);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-card:
+        0 18px 46px -18px rgba(24, 24, 22, 0.14),
+        0 2px 6px rgba(24, 24, 22, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      color: var(--ink-primary);
+      background: var(--paper-bg);
+      overflow-x: hidden;
+    }
+
+    .ambient-wash {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 10% 8%, rgba(184, 93, 59, 0.08), transparent 48%),
+        radial-gradient(ellipse at 90% 90%, rgba(47, 107, 80, 0.07), transparent 50%);
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Верхняя панель */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .back-btn {
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 rgba(24, 24, 22, 0.05);
+      transition: transform 0.14s var(--ease-out), background 0.14s;
+    }
+
+    .back-btn:hover { background: #fff; }
+    .back-btn:active { transform: translateY(1px); }
+
+    .top-title-group {
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .top-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .top-sub {
+      margin: 2px 0 0;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .icon-action-btn {
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-elevated);
+      color: var(--ink-secondary);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-action-btn:hover { color: var(--ink-primary); background: #fff; }
+
+    /* Карточка */
+    .card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 145px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .text-input, .num-input {
+      width: 100%;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+
+    .text-input:focus, .num-input:focus {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.14);
+    }
+
+    /* Вкладки шагов */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface-subtle);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--hairline);
+    }
+
+    .step-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.16s var(--ease-out);
+      line-height: 1.15;
+    }
+
+    .step-tab .tab-sum {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-tab.active {
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      box-shadow: 0 2px 6px rgba(24, 24, 22, 0.08);
+    }
+
+    .step-tab.active .tab-sum {
+      color: var(--accent-terracotta);
+      font-weight: 600;
+    }
+
+    .step-tab.is-optional-off {
+      opacity: 0.55;
+    }
+
+    /* Шапка активного шага */
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .step-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .step-head-desc {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .step-live-total {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .step-live-label {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .step-live-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Переключатель наличия кассы №3 */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--paper-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-terracotta);
+      cursor: pointer;
+    }
+
+    /* Строки номиналов */
+    .denom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .denom-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 104px;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 14px;
+      background: var(--paper-bg);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .denom-row.has-value {
+      background: #fff;
+      border-color: rgba(184, 93, 59, 0.35);
+    }
+
+    .denom-badge {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .denom-unit {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .qty-btn:active { background: var(--surface-pressed); transform: scale(0.95); }
+
+    .qty-input {
+      width: 100%;
+      min-width: 0;
+      height: 34px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink-primary);
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .qty-input:focus {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 2px rgba(184, 93, 59, 0.14);
+    }
+
+    .denom-sum {
+      text-align: right;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .denom-row.has-value .denom-sum {
+      color: var(--ink-primary);
+    }
+
+    /* Блок X-отчёта / ДДС внутри шага */
+    .ref-box {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline-strong);
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ref-diff {
+      text-align: right;
+    }
+
+    .ref-diff-label {
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .ref-diff-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .val-plus { color: var(--accent-sage); }
+    .val-minus { color: var(--accent-red); }
+    .val-zero { color: var(--ink-secondary); }
+
+    /* Навигация между шагами */
+    .step-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: 1px solid var(--hairline-strong);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      box-shadow: 0 2px 0 rgba(24, 24, 22, 0.06);
+      transition: transform 0.14s var(--ease-out), background 0.14s;
+    }
+
+    .btn:hover { background: #fff; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent-terracotta);
+      border-color: rgba(126, 54, 28, 0.45);
+      color: #fffdf9;
+      box-shadow: 0 3px 0 #8a3f23;
+      flex: 1;
+    }
+
+    .btn-primary:hover { background: var(--accent-terracotta-hover); }
+
+    .btn-pdf {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #fffdf9;
+      box-shadow: 0 3px 0 #000;
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+    }
+
+    .btn-pdf:hover { background: #2c2c29; }
+
+    /* Сводная таблица итогов */
+    .summary-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-table th, .summary-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: right;
+    }
+
+    .summary-table th:first-child, .summary-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .summary-table th {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      background: var(--paper-bg);
+    }
+
+    .grand-total-box {
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper-bg);
+    }
+
+    .grand-total-box.is-plus {
+      background: var(--accent-sage-bg);
+      border-color: rgba(47, 107, 80, 0.35);
+    }
+
+    .grand-total-box.is-minus {
+      background: var(--accent-red-bg);
+      border-color: rgba(166, 50, 50, 0.35);
+    }
+
+    .grand-total-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .grand-total-sub {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .grand-total-amount {
+      font-size: 1.48rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       ПЕЧАТНЫЙ БЛАНК (ТОЧНО КАК НА ФОТО «Акт ревизии наличных денежных средств»)
+       ===================================================================== */
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .ambient-wash,
+      .app-shell {
+        display: none !important;
+      }
+
+      #print-sheet {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        font-family: "Times New Roman", Times, Arial, serif;
+        font-size: 12pt;
+        line-height: 1.25;
+      }
+
+      .ps-date {
+        text-align: right;
+        font-size: 11.5pt;
+        margin-bottom: 10px;
+      }
+
+      .ps-title {
+        font-size: 15pt;
+        font-weight: 700;
+        margin: 0 0 12px;
+      }
+
+      .ps-store {
+        font-size: 12.5pt;
+        margin: 0 0 14px;
+      }
+
+      .ps-subtitle {
+        font-size: 12pt;
+        font-weight: 400;
+        margin: 0 0 8px;
+      }
+
+      .ps-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 10.5pt;
+        table-layout: fixed;
+      }
+
+      .ps-table th,
+      .ps-table td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: middle;
+        word-wrap: break-word;
+      }
+
+      .ps-table th {
+        font-weight: 700;
+        text-align: left;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+        font-size: 9.5pt;
+        line-height: 1.15;
+      }
+
+      .ps-table td.ps-denom {
+        font-weight: 700;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+      }
+
+      .ps-table td.ps-cell-val {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 9.5pt;
+        text-align: left;
+      }
+
+      .ps-table tr.ps-summary-row td {
+        font-weight: 700;
+        font-family: Arial, "Helvetica Neue", sans-serif;
+      }
+
+      .ps-table tr.ps-summary-row td.ps-cell-val {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 10pt;
+        text-align: right;
+      }
+
+      .ps-line {
+        margin: 10px 0;
+        font-size: 11.5pt;
+      }
+
+      .ps-line-bold {
+        font-weight: 700;
+        font-size: 12pt;
+      }
+
+      .ps-underline-val {
+        display: inline-block;
+        min-width: 150px;
+        border-bottom: 1px solid #000;
+        text-align: center;
+        padding: 0 8px;
+        font-weight: 700;
+      }
+
+      .ps-extra-block {
+        margin-top: 18px;
+      }
+
+      .ps-extra-line {
+        margin: 7px 0;
+        font-size: 11pt;
+      }
+
+      .ps-sign-row {
+        margin-top: 52px;
+        font-size: 11.5pt;
+        font-weight: 700;
+      }
+
+      .ps-sign-line {
+        display: inline-block;
+        min-width: 240px;
+        border-bottom: 1px solid #000;
+        text-align: center;
+        font-weight: 400;
+        padding: 0 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      .extra-grid { grid-template-columns: 1fr; }
+      .ref-box { grid-template-columns: 1fr; }
+      .ref-diff { text-align: left; }
+      .denom-row { grid-template-columns: 64px 1fr 86px; gap: 6px; padding: 6px 8px; }
+      .qty-btn { width: 30px; height: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-wash"></div>
+
+  <div class="app-shell">
+    <!-- Шапка приложения -->
+    <header class="top-bar">
+      <button type="button" class="back-btn" onclick="window.location.href='login1.html'">← Меню</button>
+      <div class="top-title-group">
+        <h1 class="top-title">Пересчёт кассы</h1>
+        <p class="top-sub">Кассы, сейф, X-отчёты и ДДС</p>
+      </div>
+      <button type="button" class="icon-action-btn" id="btn-reset-all" title="Очистить все поля">Сброс</button>
+    </header>
+
+    <!-- Магазин и дата -->
+    <section class="card" aria-label="Данные магазина и дата ревизии">
+      <div class="meta-grid">
+        <div>
+          <label class="field-label" for="store-name">Магазин</label>
+          <input type="text" id="store-name" class="text-input" placeholder="Красное и Белое" value="Красное и Белое" />
+        </div>
+        <div>
+          <label class="field-label" for="audit-date">Дата ревизии</label>
+          <input type="date" id="audit-date" class="text-input" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Переключатель шагов -->
+    <nav class="steps-bar" aria-label="Шаги пересчёта">
+      <button type="button" class="step-tab active" data-step="k1">
+        <span>Касса 1</span>
+        <span class="tab-sum" id="tab-sum-k1">0 ₽</span>
+      </button>
+      <button type="button" class="step-tab" data-step="k2">
+        <span>Касса 2</span>
+        <span class="tab-sum" id="tab-sum-k2">0 ₽</span>
+      </button>
+      <button type="button" class="step-tab is-optional-off" data-step="k3">
+        <span>Касса 3</span>
+        <span class="tab-sum" id="tab-sum-k3">выкл</span>
+      </button>
+      <button type="button" class="step-tab" data-step="safe">
+        <span>Сейф</span>
+        <span class="tab-sum" id="tab-sum-safe">0 ₽</span>
+      </button>
+      <button type="button" class="step-tab" data-step="summary">
+        <span>Итог</span>
+        <span class="tab-sum" id="tab-sum-total">0 ₽</span>
+      </button>
+    </nav>
+
+    <!-- Шаг ввода номиналов (переиспользуется для Кассы 1, 2, 3 и Сейфа) -->
+    <section class="card" id="counting-panel">
+      <div class="step-head">
+        <div>
+          <h2 id="step-heading">Касса №1</h2>
+          <p class="step-head-desc" id="step-desc">Укажите количество купюр и монет каждого номинала</p>
+        </div>
+        <div class="step-live-total">
+          <div class="step-live-label">Итого факт</div>
+          <div class="step-live-value" id="step-fact-total">0 ₽</div>
+        </div>
+      </div>
+
+      <label class="toggle-row hidden" id="k3-toggle-wrap">
+        <span>В магазине есть Касса №3</span>
+        <input type="checkbox" id="k3-enabled" />
+      </label>
+
+      <div class="denom-list" id="denom-list"></div>
+
+      <div class="ref-box" id="ref-box">
+        <div>
+          <label class="field-label" id="ref-label" for="ref-input">Данные X-отчёта (Наличные в кассе), руб.</label>
+          <input type="text" inputmode="decimal" id="ref-input" class="num-input" placeholder="0,00" />
+        </div>
+        <div class="ref-diff">
+          <div class="ref-diff-label">Расхождение</div>
+          <div class="ref-diff-val val-zero" id="ref-diff-val">0,00 ₽</div>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button type="button" class="btn" id="btn-prev-step">← Назад</button>
+        <button type="button" class="btn btn-primary" id="btn-next-step">Далее: Касса №2 →</button>
+      </div>
+    </section>
+
+    <!-- Шаг: Итог по магазину и выгрузка PDF -->
+    <section class="card hidden" id="summary-panel">
+      <div class="step-head">
+        <div>
+          <h2>Итог по магазину</h2>
+          <p class="step-head-desc">Сводка по всем кассам, сейфу, X-отчётам и ДДС</p>
+        </div>
+      </div>
+
+      <div class="grand-total-box" id="grand-total-box">
+        <div>
+          <div class="grand-total-title">Итого по магазину</div>
+          <div class="grand-total-sub" id="grand-total-sub">Расхождение по всем точкам</div>
+        </div>
+        <div class="grand-total-amount" id="grand-total-amount">0,00 ₽</div>
+      </div>
+
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Точка</th>
+              <th>Факт</th>
+              <th>Ориентир</th>
+              <th>Расхождение</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-subtitle">X-отчёты и ДДС за вчерашний день</div>
+      <div class="meta-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 10px;">
+        <div>
+          <label class="field-label" for="sum-x-k1">X-отчёт Касса №1</label>
+          <input type="text" inputmode="decimal" id="sum-x-k1" class="num-input" placeholder="0,00" />
+        </div>
+        <div>
+          <label class="field-label" for="sum-x-k2">X-отчёт Касса №2</label>
+          <input type="text" inputmode="decimal" id="sum-x-k2" class="num-input" placeholder="0,00" />
+        </div>
+        <div id="sum-x-k3-wrap" class="hidden">
+          <label class="field-label" for="sum-x-k3">X-отчёт Касса №3</label>
+          <input type="text" inputmode="decimal" id="sum-x-k3" class="num-input" placeholder="0,00" />
+        </div>
+        <div style="grid-column: span 2;" id="sum-dds-wrap">
+          <label class="field-label" for="sum-dds">ДДС за вчерашний день — все внесения + все выплаты (ориентир Сейфа)</label>
+          <input type="text" inputmode="decimal" id="sum-dds" class="num-input" placeholder="0,00" />
+        </div>
+      </div>
+
+      <div class="section-subtitle">Дополнительно для бланка</div>
+      <div class="extra-grid">
+        <div>
+          <label class="field-label" for="extra-incass">Инкассация, руб.</label>
+          <input type="text" inputmode="decimal" id="extra-incass" class="num-input" placeholder="—" />
+        </div>
+        <div>
+          <label class="field-label" for="extra-returns">Возврат покупателям</label>
+          <input type="text" inputmode="decimal" id="extra-returns" class="num-input" placeholder="—" />
+        </div>
+        <div>
+          <label class="field-label" for="extra-expenses">Расходы (подотчёт)</label>
+          <input type="text" inputmode="decimal" id="extra-expenses" class="num-input" placeholder="—" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label class="field-label" for="extra-idpp">ИДПП (ФИО / подпись)</label>
+        <input type="text" id="extra-idpp" class="text-input" placeholder="Например: Иванов А. А." />
+      </div>
+
+      <button type="button" class="btn btn-pdf" id="btn-export-pdf">
+        🖨️ Выгрузить акт в PDF (как на бланке)
+      </button>
+
+      <div class="step-nav">
+        <button type="button" class="btn" id="btn-back-to-safe">← К сейфу</button>
+        <button type="button" class="btn" id="btn-go-k1">В начало (Касса №1)</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =================================================================
+       ПЕЧАТНАЯ ФОРМА (Акт ревизии наличных денежных средств)
+       ================================================================= -->
+  <div id="print-sheet" aria-hidden="true">
+    <div class="ps-date" id="ps-date">«__» __________ 2026</div>
+    <div class="ps-title">Акт ревизии наличных денежных средств</div>
+    <div class="ps-store" id="ps-store">магазин «Красное и Белое»:</div>
+    <div class="ps-subtitle">1.1 Фактическое наличие денежных средств в кассе</div>
+
+    <table class="ps-table">
+      <thead>
+        <tr>
+          <th style="width: 19%;">номинал денежной единицы руб.</th>
+          <th style="width: 20.25%;">Наличность в кассе №1</th>
+          <th style="width: 20.25%;">Наличность в кассе №2</th>
+          <th style="width: 20.25%;">Наличность в кассе №3</th>
+          <th style="width: 20.25%;">Наличность в СЕЙФЕ</th>
+        </tr>
+      </thead>
+      <tbody id="ps-tbody"></tbody>
+    </table>
+
+    <div class="ps-line ps-line-bold">
+      Итого по магазину: <span class="ps-underline-val" id="ps-grand-total">0,00</span> руб.
+    </div>
+
+    <div class="ps-line">
+      ДДС за вчерашний день - все внесения + все выплаты <span class="ps-underline-val" id="ps-dds">0,00</span>
+    </div>
+
+    <div class="ps-extra-block">
+      <div class="ps-extra-line">Инкассация <span class="ps-underline-val" id="ps-incass">—</span> руб.</div>
+      <div class="ps-extra-line">Возврат покупателям <span class="ps-underline-val" id="ps-returns">—</span> руб.</div>
+      <div class="ps-extra-line">Расходы (подотчет) <span class="ps-underline-val" id="ps-expenses">—</span> руб.</div>
+    </div>
+
+    <div class="ps-sign-row">
+      ИДПП <span class="ps-sign-line" id="ps-idpp"></span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "recountProCashAudit_v1";
+    const DENOMS = [
+      { value: 5000, label: "5 000", key: "5000" },
+      { value: 2000, label: "2 000", key: "2000" },
+      { value: 1000, label: "1 000", key: "1000" },
+      { value: 500,  label: "500",   key: "500" },
+      { value: 200,  label: "200",   key: "200" },
+      { value: 100,  label: "100",   key: "100" },
+      { value: 50,   label: "50",    key: "50" },
+      { value: 10,   label: "10",    key: "10" },
+      { value: 5,    label: "5",     key: "5" },
+      { value: 2,    label: "2",     key: "2" },
+      { value: 1,    label: "1",     key: "1" },
+      { value: 0.5,  label: "0,5",   key: "0.5" },
+      { value: 0.1,  label: "0,1",   key: "0.1" }
+    ];
+
+    const STEP_ORDER = ["k1", "k2", "k3", "safe", "summary"];
+    const STEP_META = {
+      k1:   { title: "Касса №1", desc: "Запишите количество купюр и монет в кассе №1", refLabel: "Данные X-отчёта Касса №1 (Наличные в кассе), руб.", refKey: "xK1" },
+      k2:   { title: "Касса №2", desc: "Запишите количество купюр и монет в кассе №2", refLabel: "Данные X-отчёта Касса №2 (Наличные в кассе), руб.", refKey: "xK2" },
+      k3:   { title: "Касса №3", desc: "Включите переключатель, если в магазине работает третья касса", refLabel: "Данные X-отчёта Касса №3 (Наличные в кассе), руб.", refKey: "xK3" },
+      safe: { title: "Сейф", desc: "Пересчитайте купюры и монеты, находящиеся в сейфе", refLabel: "ДДС за вчерашний день (ориентир сейфа), руб.", refKey: "dds" }
+    };
+
+    function createEmptyCounts() {
+      const obj = {};
+      DENOMS.forEach(d => { obj[d.key] = ""; });
+      return obj;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function createDefaultState() {
+      return {
+        storeName: "Красное и Белое",
+        auditDate: getTodayISO(),
+        k3Enabled: false,
+        counts: {
+          k1: createEmptyCounts(),
+          k2: createEmptyCounts(),
+          k3: createEmptyCounts(),
+          safe: createEmptyCounts()
+        },
+        refs: {
+          xK1: "",
+          xK2: "",
+          xK3: "",
+          dds: ""
+        },
+        extras: {
+          incass: "",
+          returns: "",
+          expenses: "",
+          idpp: ""
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          counts: {
+            k1: { ...def.counts.k1, ...(parsed.counts?.k1 || {}) },
+            k2: { ...def.counts.k2, ...(parsed.counts?.k2 || {}) },
+            k3: { ...def.counts.k3, ...(parsed.counts?.k3 || {}) },
+            safe: { ...def.counts.safe, ...(parsed.counts?.safe || {}) }
+          },
+          refs: { ...def.refs, ...(parsed.refs || {}) },
+          extras: { ...def.extras, ...(parsed.extras || {}) }
+        };
+      } catch (_) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentStep = "k1";
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function parseNum(val) {
+      if (val === null || val === undefined) return 0;
+      const cleaned = String(val).trim().replace(/\s+/g, "").replace(",", ".");
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatMoney(n, showSign = false) {
+      const r = round2(n);
+      const absStr = Math.abs(r).toLocaleString("ru-RU", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (r < 0) return "-" + absStr;
+      if (r > 0 && showSign) return "+" + absStr;
+      return absStr;
+    }
+
+    function formatCompactMoney(n) {
+      const r = round2(n);
+      if (Number.isInteger(r)) return r.toLocaleString("ru-RU");
+      return r.toLocaleString("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    }
+
+    function calcSectionFact(sectionKey) {
+      if (sectionKey === "k3" && !state.k3Enabled) return 0;
+      const counts = state.counts[sectionKey] || {};
+      let total = 0;
+      DENOMS.forEach(d => {
+        const qty = parseNum(counts[d.key]);
+        if (qty > 0) total += qty * d.value;
+      });
+      return round2(total);
+    }
+
+    function calcSectionRef(sectionKey) {
+      if (sectionKey === "k3" && !state.k3Enabled) return 0;
+      const key = STEP_META[sectionKey].refKey;
+      return round2(parseNum(state.refs[key]));
+    }
+
+    function calcSectionDiff(sectionKey) {
+      if (sectionKey === "k3" && !state.k3Enabled) return 0;
+      return round2(calcSectionFact(sectionKey) - calcSectionRef(sectionKey));
+    }
+
+    function calcGrandDiff() {
+      return round2(
+        calcSectionDiff("k1") +
+        calcSectionDiff("k2") +
+        (state.k3Enabled ? calcSectionDiff("k3") : 0) +
+        calcSectionDiff("safe")
+      );
+    }
+
+    function diffClass(val) {
+      if (val > 0.004) return "val-plus";
+      if (val < -0.004) return "val-minus";
+      return "val-zero";
+    }
+
+    // Обновление сумм на верхних вкладках
+    function updateTabSums() {
+      document.getElementById("tab-sum-k1").textContent = formatCompactMoney(calcSectionFact("k1")) + " ₽";
+      document.getElementById("tab-sum-k2").textContent = formatCompactMoney(calcSectionFact("k2")) + " ₽";
+
+      const k3Tab = document.querySelector('.step-tab[data-step="k3"]');
+      if (state.k3Enabled) {
+        k3Tab.classList.remove("is-optional-off");
+        document.getElementById("tab-sum-k3").textContent = formatCompactMoney(calcSectionFact("k3")) + " ₽";
+      } else {
+        k3Tab.classList.add("is-optional-off");
+        document.getElementById("tab-sum-k3").textContent = "выкл";
+      }
+
+      document.getElementById("tab-sum-safe").textContent = formatCompactMoney(calcSectionFact("safe")) + " ₽";
+      const grand = calcGrandDiff();
+      document.getElementById("tab-sum-total").textContent = formatMoney(grand, true);
+    }
+
+    // Рендер списка номиналов для активного шага
+    function renderCountingStep(stepKey) {
+      const meta = STEP_META[stepKey];
+      document.getElementById("step-heading").textContent = meta.title;
+      document.getElementById("step-desc").textContent = meta.desc;
+      document.getElementById("ref-label").textContent = meta.refLabel;
+
+      const k3ToggleWrap = document.getElementById("k3-toggle-wrap");
+      const k3Checkbox = document.getElementById("k3-enabled");
+      const denomList = document.getElementById("denom-list");
+      const refBox = document.getElementById("ref-box");
+
+      if (stepKey === "k3") {
+        k3ToggleWrap.classList.remove("hidden");
+        k3Checkbox.checked = Boolean(state.k3Enabled);
+        denomList.classList.toggle("hidden", !state.k3Enabled);
+        refBox.classList.toggle("hidden", !state.k3Enabled);
+      } else {
+        k3ToggleWrap.classList.add("hidden");
+        denomList.classList.remove("hidden");
+        refBox.classList.remove("hidden");
+      }
+
+      const refInput = document.getElementById("ref-input");
+      refInput.value = state.refs[meta.refKey] || "";
+
+      denomList.innerHTML = "";
+      DENOMS.forEach(d => {
+        const rawQty = state.counts[stepKey][d.key];
+        const numQty = parseNum(rawQty);
+        const lineSum = round2(numQty * d.value);
+
+        const row = document.createElement("div");
+        row.className = "denom-row" + (numQty > 0 ? " has-value" : "");
+
+        row.innerHTML = `
+          <div class="denom-badge">${d.label} <span class="denom-unit">₽</span></div>
+          <div class="qty-control">
+            <button type="button" class="qty-btn" data-act="dec" data-key="${d.key}" aria-label="Минус">−</button>
+            <input type="number" inputmode="numeric" min="0" step="1" class="qty-input" data-key="${d.key}" value="${rawQty}" placeholder="0" />
+            <button type="button" class="qty-btn" data-act="inc" data-key="${d.key}" aria-label="Плюс">+</button>
+          </div>
+          <div class="denom-sum">${lineSum > 0 ? formatCompactMoney(lineSum) + " ₽" : "—"}</div>
+        `;
+        denomList.appendChild(row);
+      });
+
+      // Навешиваем события на ввод и +/-
+      denomList.querySelectorAll(".qty-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const key = inp.dataset.key;
+          const val = inp.value.replace(/[^0-9]/g, "");
+          state.counts[stepKey][key] = val;
+          saveState();
+          updateRowAndTotals(inp.closest(".denom-row"), stepKey, key);
+        });
+      });
+
+      denomList.querySelectorAll(".qty-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.key;
+          const curr = Math.floor(parseNum(state.counts[stepKey][key]));
+          const next = btn.dataset.act === "inc" ? curr + 1 : Math.max(0, curr - 1);
+          state.counts[stepKey][key] = next === 0 ? "" : String(next);
+          saveState();
+          const row = btn.closest(".denom-row");
+          row.querySelector(".qty-input").value = state.counts[stepKey][key];
+          updateRowAndTotals(row, stepKey, key);
+        });
+      });
+
+      updateStepLiveTotals(stepKey);
+
+      // Кнопки Назад / Далее
+      const prevBtn = document.getElementById("btn-prev-step");
+      const nextBtn = document.getElementById("btn-next-step");
+      const idx = STEP_ORDER.indexOf(stepKey);
+      prevBtn.disabled = idx === 0;
+      prevBtn.style.opacity = idx === 0 ? "0.45" : "1";
+
+      const nextNames = {
+        k1: "Далее: Касса №2 →",
+        k2: state.k3Enabled ? "Далее: Касса №3 →" : "Далее: Касса №3 / Сейф →",
+        k3: "Далее: Сейф →",
+        safe: "Перейти к итогу →"
+      };
+      nextBtn.textContent = nextNames[stepKey] || "Далее →";
+    }
+
+    function updateRowAndTotals(row, stepKey, denomKey) {
+      const denom = DENOMS.find(d => d.key === denomKey);
+      const qty = parseNum(state.counts[stepKey][denomKey]);
+      const lineSum = round2(qty * denom.value);
+      row.classList.toggle("has-value", qty > 0);
+      row.querySelector(".denom-sum").textContent = lineSum > 0 ? formatCompactMoney(lineSum) + " ₽" : "—";
+      updateStepLiveTotals(stepKey);
+    }
+
+    function updateStepLiveTotals(stepKey) {
+      const fact = calcSectionFact(stepKey);
+      const diff = calcSectionDiff(stepKey);
+      document.getElementById("step-fact-total").textContent = formatCompactMoney(fact) + " ₽";
+      const diffEl = document.getElementById("ref-diff-val");
+      diffEl.textContent = formatMoney(diff, true) + " ₽";
+      diffEl.className = "ref-diff-val " + diffClass(diff);
+      updateTabSums();
+    }
+
+    // Рендер сводного экрана
+    function renderSummary() {
+      const grand = calcGrandDiff();
+      const box = document.getElementById("grand-total-box");
+      const amountEl = document.getElementById("grand-total-amount");
+      box.classList.remove("is-plus", "is-minus");
+      if (grand > 0.004) box.classList.add("is-plus");
+      else if (grand < -0.004) box.classList.add("is-minus");
+      amountEl.textContent = formatMoney(grand, true) + " ₽";
+      amountEl.className = "grand-total-amount " + diffClass(grand);
+
+      const rows = [
+        { name: "Касса №1", key: "k1" },
+        { name: "Касса №2", key: "k2" }
+      ];
+      if (state.k3Enabled) rows.push({ name: "Касса №3", key: "k3" });
+      rows.push({ name: "Сейф", key: "safe" });
+
+      const tbody = document.getElementById("summary-tbody");
+      tbody.innerHTML = rows.map(r => {
+        const f = calcSectionFact(r.key);
+        const ref = calcSectionRef(r.key);
+        const d = calcSectionDiff(r.key);
+        return `
+          <tr>
+            <td>${r.name}</td>
+            <td>${formatCompactMoney(f)}</td>
+            <td>${formatMoney(ref)}</td>
+            <td class="${diffClass(d)}" style="font-weight:700;">${formatMoney(d, true)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("sum-x-k1").value = state.refs.xK1 || "";
+      document.getElementById("sum-x-k2").value = state.refs.xK2 || "";
+      document.getElementById("sum-x-k3").value = state.refs.xK3 || "";
+      document.getElementById("sum-x-k3-wrap").classList.toggle("hidden", !state.k3Enabled);
+      document.getElementById("sum-dds-wrap").style.gridColumn = state.k3Enabled ? "span 1" : "span 2";
+      document.getElementById("sum-dds").value = state.refs.dds || "";
+
+      document.getElementById("extra-incass").value = state.extras.incass || "";
+      document.getElementById("extra-returns").value = state.extras.returns || "";
+      document.getElementById("extra-expenses").value = state.extras.expenses || "";
+      document.getElementById("extra-idpp").value = state.extras.idpp || "";
+
+      updateTabSums();
+    }
+
+    function switchStep(stepKey) {
+      currentStep = stepKey;
+      document.querySelectorAll(".step-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.step === stepKey);
+      });
+      if (stepKey === "summary") {
+        document.getElementById("counting-panel").classList.add("hidden");
+        document.getElementById("summary-panel").classList.remove("hidden");
+        renderSummary();
+      } else {
+        document.getElementById("summary-panel").classList.add("hidden");
+        document.getElementById("counting-panel").classList.remove("hidden");
+        renderCountingStep(stepKey);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Подготовка печатного бланка точно по фото
+    function buildPrintSheet() {
+      const dateVal = state.auditDate || getTodayISO();
+      const [y, m, d] = dateVal.split("-");
+      document.getElementById("ps-date").textContent = `«${d}» ${m} ${y}`;
+      document.getElementById("ps-store").textContent = `магазин «${state.storeName || "Красное и Белое"}»:`;
+
+      const tbody = document.getElementById("ps-tbody");
+      const fmtCell = (sectionKey, denom) => {
+        if (sectionKey === "k3" && !state.k3Enabled) return "";
+        const qty = parseNum(state.counts[sectionKey][denom.key]);
+        if (qty <= 0) return "";
+        const sum = round2(qty * denom.value);
+        return `${qty} = ${formatCompactMoney(sum)}`;
+      };
+
+      let html = "";
+      DENOMS.forEach(denom => {
+        html += `
+          <tr>
+            <td class="ps-denom">${denom.label}</td>
+            <td class="ps-cell-val">${fmtCell("k1", denom)}</td>
+            <td class="ps-cell-val">${fmtCell("k2", denom)}</td>
+            <td class="ps-cell-val">${fmtCell("k3", denom)}</td>
+            <td class="ps-cell-val">${fmtCell("safe", denom)}</td>
+          </tr>
+        `;
+      });
+
+      const f1 = calcSectionFact("k1"), x1 = calcSectionRef("k1"), d1 = calcSectionDiff("k1");
+      const f2 = calcSectionFact("k2"), x2 = calcSectionRef("k2"), d2 = calcSectionDiff("k2");
+      const f3 = state.k3Enabled ? calcSectionFact("k3") : 0;
+      const x3 = state.k3Enabled ? calcSectionRef("k3") : 0;
+      const d3 = state.k3Enabled ? calcSectionDiff("k3") : 0;
+      const fs = calcSectionFact("safe"), xs = calcSectionRef("safe"), ds = calcSectionDiff("safe");
+
+      html += `
+        <tr class="ps-summary-row">
+          <td>Итого факт</td>
+          <td class="ps-cell-val">${formatCompactMoney(f1)}</td>
+          <td class="ps-cell-val">${formatCompactMoney(f2)}</td>
+          <td class="ps-cell-val">${state.k3Enabled ? formatCompactMoney(f3) : ""}</td>
+          <td class="ps-cell-val">${formatCompactMoney(fs)}</td>
+        </tr>
+        <tr class="ps-summary-row">
+          <td>Данные X-отчета</td>
+          <td class="ps-cell-val">${formatMoney(x1)}</td>
+          <td class="ps-cell-val">${formatMoney(x2)}</td>
+          <td class="ps-cell-val">${state.k3Enabled ? formatMoney(x3) : ""}</td>
+          <td class="ps-cell-val">${formatMoney(xs)}</td>
+        </tr>
+        <tr class="ps-summary-row">
+          <td>Расхождения</td>
+          <td class="ps-cell-val">${formatMoney(d1, true)}</td>
+          <td class="ps-cell-val">${formatMoney(d2, true)}</td>
+          <td class="ps-cell-val">${state.k3Enabled ? formatMoney(d3, true) : ""}</td>
+          <td class="ps-cell-val">${formatMoney(ds, true)}</td>
+        </tr>
+      `;
+      tbody.innerHTML = html;
+
+      document.getElementById("ps-grand-total").textContent = formatMoney(calcGrandDiff(), true);
+      document.getElementById("ps-dds").textContent = formatMoney(xs);
+      document.getElementById("ps-incass").textContent = state.extras.incass ? state.extras.incass : "—";
+      document.getElementById("ps-returns").textContent = state.extras.returns ? state.extras.returns : "—";
+      document.getElementById("ps-expenses").textContent = state.extras.expenses ? state.extras.expenses : "—";
+      document.getElementById("ps-idpp").textContent = state.extras.idpp || "";
+    }
+
+    // Инициализация событий
+    document.getElementById("store-name").value = state.storeName;
+    document.getElementById("audit-date").value = state.auditDate;
+
+    document.getElementById("store-name").addEventListener("input", e => {
+      state.storeName = e.target.value;
+      saveState();
+    });
+    document.getElementById("audit-date").addEventListener("change", e => {
+      state.auditDate = e.target.value;
+      saveState();
+    });
+
+    document.querySelectorAll(".step-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchStep(tab.dataset.step));
+    });
+
+    document.getElementById("k3-enabled").addEventListener("change", e => {
+      state.k3Enabled = e.target.checked;
+      saveState();
+      renderCountingStep("k3");
+    });
+
+    document.getElementById("ref-input").addEventListener("input", e => {
+      const refKey = STEP_META[currentStep].refKey;
+      state.refs[refKey] = e.target.value;
+      saveState();
+      updateStepLiveTotals(currentStep);
+    });
+
+    document.getElementById("btn-prev-step").addEventListener("click", () => {
+      const idx = STEP_ORDER.indexOf(currentStep);
+      if (idx > 0) switchStep(STEP_ORDER[idx - 1]);
+    });
+
+    document.getElementById("btn-next-step").addEventListener("click", () => {
+      const idx = STEP_ORDER.indexOf(currentStep);
+      if (idx < STEP_ORDER.length - 1) switchStep(STEP_ORDER[idx + 1]);
+    });
+
+    // Синхронизация полей X-отчётов и ДДС на экране итога
+    const bindRefInput = (id, key) => {
+      document.getElementById(id).addEventListener("input", e => {
+        state.refs[key] = e.target.value;
+        saveState();
+        renderSummary();
+      });
+    };
+    bindRefInput("sum-x-k1", "xK1");
+    bindRefInput("sum-x-k2", "xK2");
+    bindRefInput("sum-x-k3", "xK3");
+    bindRefInput("sum-dds", "dds");
+
+    const bindExtraInput = (id, key) => {
+      document.getElementById(id).addEventListener("input", e => {
+        state.extras[key] = e.target.value;
+        saveState();
+      });
+    };
+    bindExtraInput("extra-incass", "incass");
+    bindExtraInput("extra-returns", "returns");
+    bindExtraInput("extra-expenses", "expenses");
+    bindExtraInput("extra-idpp", "idpp");
+
+    document.getElementById("btn-back-to-safe").addEventListener("click", () => switchStep("safe"));
+    document.getElementById("btn-go-k1").addEventListener("click", () => switchStep("k1"));
+
+    document.getElementById("btn-export-pdf").addEventListener("click", () => {
+      buildPrintSheet();
+      window.print();
+    });
+
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (!confirm("Очистить все введённые купюры, монеты, X-отчёты и ДДС?")) return;
+      state = createDefaultState();
+      saveState();
+      document.getElementById("store-name").value = state.storeName;
+      document.getElementById("audit-date").value = state.auditDate;
+      switchStep("k1");
+    });
+
+    // Старт
+    switchStep("k1");
+  </script>
+</body>
+</html>
