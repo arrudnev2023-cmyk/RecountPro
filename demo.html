@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"> 
+<html lang="ru">
 <head>
   <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5SFLW1PW4J"></script>
@@ -2312,6 +2312,55 @@
 
   function normalizeBarcode(value){return String(value || '').replace(/\D/g,'');}
 
+  // Строгая проверка контрольной цифры для EAN-13, EAN-8, UPC-A (12), GTIN-14
+  function isValidBarcodeChecksum(rawCode) {
+    const code = normalizeBarcode(rawCode);
+    const len = code.length;
+    if (len !== 8 && len !== 12 && len !== 13 && len !== 14) return false;
+    let sum = 0;
+    for (let i = 0; i < len - 1; i++) {
+      const d = code.charCodeAt(len - 2 - i) - 48;
+      sum += (i % 2 === 0) ? d * 3 : d;
+    }
+    const check = (10 - (sum % 10)) % 10;
+    return check === (code.charCodeAt(len - 1) - 48);
+  }
+
+  // Отсеивание случайного мусора: либо валидный EAN/UPC/GTIN, либо длинный цифровой код >= 6 символов
+  function isAcceptableBarcode(rawCode, strictForVideo = false) {
+    const code = normalizeBarcode(rawCode);
+    if (!code) return false;
+    if (code.length === 8 || code.length === 12 || code.length === 13 || code.length === 14) {
+      return isValidBarcodeChecksum(code);
+    }
+    // В видеопотоке отбрасываем слишком короткие случайные обрывки (< 6 цифр)
+    return strictForVideo ? code.length >= 6 : code.length >= 4;
+  }
+
+  // Быстрый консенсус между кадрами (убирает ложные срабатывания без потери скорости)
+  let _bcVoteCode = '';
+  let _bcVoteCount = 0;
+  let _bcVoteTs = 0;
+  function resetBarcodeVotes() {
+    _bcVoteCode = '';
+    _bcVoteCount = 0;
+    _bcVoteTs = 0;
+  }
+  function confirmBarcodeCandidate(rawCode, neededVotes = 2) {
+    const code = normalizeBarcode(rawCode);
+    if (!code) return false;
+    const now = Date.now();
+    if (code === _bcVoteCode && (now - _bcVoteTs) <= 1500) {
+      _bcVoteCount++;
+      _bcVoteTs = now;
+    } else {
+      _bcVoteCode = code;
+      _bcVoteCount = 1;
+      _bcVoteTs = now;
+    }
+    return _bcVoteCount >= neededVotes;
+  }
+
   function getBarcodeProductByCode(code){
     return (Array.isArray(window.allItems) ? window.allItems : (typeof allItems!=='undefined' && Array.isArray(allItems) ? allItems : []))
       .find(item=>String(item.code)===String(code));
@@ -2858,28 +2907,31 @@
     return out;
   }
 
-  function decodeImageWithQuagga(dataUrl, size = 800) {
+  function decodeImageWithQuagga(dataUrl, size = 800, liveVideo = false) {
     return new Promise((resolve) => {
       if (!window.Quagga) return resolve(null);
+      const readers = liveVideo
+        ? ['ean_reader', 'ean_8_reader', 'code_128_reader', 'upc_reader', 'upc_e_reader']
+        : ['ean_reader', 'ean_8_reader', 'code_128_reader', 'upc_reader', 'upc_e_reader', 'code_39_reader'];
       window.Quagga.decodeSingle({
         src: dataUrl,
         numOfWorkers: 0,
         locate: true,
         inputStream: { size },
-        decoder: {
-          readers: [
-            'ean_reader',
-            'ean_8_reader',
-            'code_128_reader',
-            'upc_reader',
-            'upc_e_reader',
-            'code_39_reader',
-            'i2of5_reader'
-          ]
-        }
+        decoder: { readers }
       }, (result) => {
-        const code = result && result.codeResult && result.codeResult.code ? normalizeBarcode(result.codeResult.code) : '';
-        resolve(code && code.length >= 4 ? code : null);
+        if (!result || !result.codeResult || !result.codeResult.code) return resolve(null);
+        // Отсеиваем смазанные/сомнительные кадры по средней ошибке декодирования Quagga
+        const decoded = result.codeResult.decodedCodes;
+        if (Array.isArray(decoded) && decoded.length) {
+          const errs = decoded.filter(c => typeof c.error === 'number').map(c => c.error);
+          if (errs.length) {
+            const avgErr = errs.reduce((a, b) => a + b, 0) / errs.length;
+            if (avgErr > 0.14) return resolve(null);
+          }
+        }
+        const code = normalizeBarcode(result.codeResult.code);
+        resolve(isAcceptableBarcode(code, liveVideo) ? code : null);
       });
     });
   }
@@ -3049,6 +3101,7 @@
           if(available.length) formats=available;
         }catch(_){}
         if(formats.length){
+          resetBarcodeVotes();
           barcodeDetectorInstance=new BarcodeDetector({formats});
           let frameTick = 0;
           let inFlight = false;
@@ -3058,16 +3111,24 @@
               inFlight = true;
               try{
                 frameTick++;
-                const roi = captureCenterSquareRoi(680);
-                // Чередуем прямой кадр (для обычных/повёрнутых кодов) и усиление зелёных штрихкодов
-                const target = (frameTick % 2 === 0)
+                // Уменьшенный ROI 540px работает заметно быстрее и точнее в центре рамки
+                const roi = captureCenterSquareRoi(540);
+                // 3 быстрых аппаратных кадра подряд, затем 1 кадр с усилением зелёного канала
+                const target = (frameTick % 4 === 0)
                   ? buildProcessedBarcodeCanvas(roi, 0, 'green_boost')
                   : roi;
                 const codes=await barcodeDetectorInstance.detect(target);
                 if(codes && codes.length && codes[0].rawValue){
-                  await processScannedBarcode(codes[0].rawValue);
-                  inFlight = false;
-                  return;
+                  const candidate = normalizeBarcode(codes[0].rawValue);
+                  if (isAcceptableBarcode(candidate, true)) {
+                    // Валидный EAN/UPC/GTIN с нативного детектора принимаем мгновенно (1 кадр), остальные — по 2 кадрам
+                    const needed = (candidate.length === 8 || candidate.length === 12 || candidate.length === 13 || candidate.length === 14) ? 1 : 2;
+                    if (confirmBarcodeCandidate(candidate, needed)) {
+                      await processScannedBarcode(candidate);
+                      inFlight = false;
+                      return;
+                    }
+                  }
                 }
               }catch(_){}
               inFlight = false;
@@ -3084,31 +3145,31 @@
       if (!barcodeCameraStream) return;
 
       if (Q) {
+        resetBarcodeVotes();
         let lastRun = 0;
         let stepIdx = 0;
         let inFlight = false;
-        // Чередуем углы и зелёный канал: 0° контраст, 90° контраст (боком), 0° зелёный, 180° контраст (перевёрнутый), 270° контраст (боком), 90° зелёный
+        // Быстрый конвейер: приоритет 0° и 90°, периодически зелёный канал и 180°/270°
         const pipeline = [
           { angle: 0,   mode: 'contrast' },
           { angle: 90,  mode: 'contrast' },
           { angle: 0,   mode: 'green_boost' },
           { angle: 180, mode: 'contrast' },
-          { angle: 270, mode: 'contrast' },
-          { angle: 90,  mode: 'green_boost' }
+          { angle: 270, mode: 'contrast' }
         ];
 
         const scanQuaggaFrame = async (ts) => {
           if (!barcodeCameraStream) return;
-          if (!inFlight && ts - lastRun >= 110 && video.readyState >= 2 && video.videoWidth > 0) {
+          if (!inFlight && ts - lastRun >= 70 && video.readyState >= 2 && video.videoWidth > 0) {
             inFlight = true;
             lastRun = ts;
             try {
-              const roi = captureCenterSquareRoi(560);
+              const roi = captureCenterSquareRoi(480);
               const cfg = pipeline[stepIdx % pipeline.length];
               stepIdx++;
               const proc = buildProcessedBarcodeCanvas(roi, cfg.angle, cfg.mode);
-              const code = await decodeImageWithQuagga(proc.toDataURL('image/jpeg', 0.82), 560);
-              if (code) {
+              const code = await decodeImageWithQuagga(proc.toDataURL('image/jpeg', 0.78), 480, true);
+              if (code && confirmBarcodeCandidate(code, 2)) {
                 await processScannedBarcode(code);
                 inFlight = false;
                 return;
