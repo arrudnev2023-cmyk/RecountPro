@@ -798,6 +798,7 @@
         <div>
           <label class="field-label" id="ref-label" for="ref-input">Данные X-отчёта (Наличные в кассе), руб.</label>
           <input type="text" inputmode="decimal" id="ref-input" class="num-input" placeholder="0,00" />
+          <div id="ref-eval-hint" style="font-size:0.75rem;color:var(--ink-secondary);margin-top:4px;font-variant-numeric:tabular-nums;"></div>
         </div>
         <div class="ref-diff">
           <div class="ref-diff-label">Расхождение</div>
@@ -857,8 +858,9 @@
           <input type="text" inputmode="decimal" id="sum-x-k3" class="num-input" placeholder="0,00" />
         </div>
         <div style="grid-column: span 2;" id="sum-dds-wrap">
-          <label class="field-label" for="sum-dds">ДДС за вчерашний день — все внесения + все выплаты (ориентир Сейфа)</label>
-          <input type="text" inputmode="decimal" id="sum-dds" class="num-input" placeholder="0,00" />
+          <label class="field-label" for="sum-dds">ДДС для сейфа: вчера − выплаты + внесения (можно выражением)</label>
+          <input type="text" inputmode="text" id="sum-dds" class="num-input" placeholder="Например: 50000 - 1200 + 3500" />
+          <div id="sum-dds-eval" style="font-size:0.75rem;color:var(--ink-secondary);margin-top:4px;font-variant-numeric:tabular-nums;"></div>
         </div>
       </div>
 
@@ -921,7 +923,7 @@
     </div>
 
     <div class="ps-line">
-      ДДС за вчерашний день - все внесения + все выплаты <span class="ps-underline-val" id="ps-dds">0,00</span>
+      ДДС за вчерашний день − все выплаты + все внесения <span class="ps-underline-val" id="ps-dds">0,00</span>
     </div>
 
     <div class="ps-extra-block">
@@ -958,7 +960,7 @@
       k1:   { title: "Касса №1", desc: "Запишите количество купюр и монет в кассе №1", refLabel: "Данные X-отчёта Касса №1 (Наличные в кассе), руб.", refKey: "xK1" },
       k2:   { title: "Касса №2", desc: "Запишите количество купюр и монет в кассе №2", refLabel: "Данные X-отчёта Касса №2 (Наличные в кассе), руб.", refKey: "xK2" },
       k3:   { title: "Касса №3", desc: "Включите переключатель, если в магазине работает третья касса", refLabel: "Данные X-отчёта Касса №3 (Наличные в кассе), руб.", refKey: "xK3" },
-      safe: { title: "Сейф", desc: "Пересчитайте купюры и монеты, находящиеся в сейфе", refLabel: "ДДС за вчерашний день (ориентир сейфа), руб.", refKey: "dds" }
+      safe: { title: "Сейф", desc: "Пересчитайте купюры и монеты, находящиеся в сейфе", refLabel: "ДДС для сейфа: вчера − выплаты + внесения (можно выражением)", refKey: "dds" }
     };
 
     function createEmptyCounts() {
@@ -1040,6 +1042,27 @@
       return Number.isFinite(n) ? n : 0;
     }
 
+    function evalExpr(val) {
+      if (val === null || val === undefined) return 0;
+      const s = String(val).trim().replace(/\s+/g, "").replace(/,/g, ".").replace(/−/g, "-");
+      if (!s) return 0;
+      // Allow only numbers, +, -, *, /, parentheses and dots
+      if (!/^[0-9.+\-*/()]+$/.test(s)) return parseNum(s);
+      // Avoid evaluating incomplete trailing operators while typing
+      const trimmed = s.replace(/[+\-*/]+$/, "");
+      if (!trimmed) return 0;
+      try {
+        const res = Function('"use strict"; return (' + trimmed + ')')();
+        return Number.isFinite(res) ? res : 0;
+      } catch (_) {
+        return parseNum(s);
+      }
+    }
+
+    function hasOperators(val) {
+      return /[+\-−*/]/.test(String(val || "").replace(/^\s*-/, ""));
+    }
+
     function round2(n) {
       return Math.round((n + Number.EPSILON) * 100) / 100;
     }
@@ -1075,6 +1098,7 @@
     function calcSectionRef(sectionKey) {
       if (sectionKey === "k3" && !state.k3Enabled) return 0;
       const key = STEP_META[sectionKey].refKey;
+      if (key === "dds") return round2(evalExpr(state.refs[key]));
       return round2(parseNum(state.refs[key]));
     }
 
@@ -1142,6 +1166,13 @@
 
       const refInput = document.getElementById("ref-input");
       refInput.value = state.refs[meta.refKey] || "";
+      if (stepKey === "safe") {
+        refInput.setAttribute("inputmode", "text");
+        refInput.setAttribute("placeholder", "Напр.: 50000 - 1200 + 3500");
+      } else {
+        refInput.setAttribute("inputmode", "decimal");
+        refInput.setAttribute("placeholder", "0,00");
+      }
 
       denomList.innerHTML = "";
       DENOMS.forEach(d => {
@@ -1156,7 +1187,7 @@
           <div class="denom-badge">${d.label} <span class="denom-unit">₽</span></div>
           <div class="qty-control">
             <button type="button" class="qty-btn" data-act="dec" data-key="${d.key}" aria-label="Минус">−</button>
-            <input type="number" inputmode="numeric" min="0" step="1" class="qty-input" data-key="${d.key}" value="${rawQty}" placeholder="0" />
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input" data-key="${d.key}" value="${rawQty}" placeholder="0" />
             <button type="button" class="qty-btn" data-act="inc" data-key="${d.key}" aria-label="Плюс">+</button>
           </div>
           <div class="denom-sum">${lineSum > 0 ? formatCompactMoney(lineSum) + " ₽" : "—"}</div>
@@ -1164,14 +1195,32 @@
         denomList.appendChild(row);
       });
 
-      // Навешиваем события на ввод и +/-
-      denomList.querySelectorAll(".qty-input").forEach(inp => {
+      // Навешиваем события на ввод, выделение, Enter и +/-
+      const allQtyInputs = Array.from(denomList.querySelectorAll(".qty-input"));
+      allQtyInputs.forEach((inp, idx) => {
+        inp.addEventListener("focus", () => {
+          if (inp.value) {
+            requestAnimationFrame(() => inp.select());
+          }
+        });
         inp.addEventListener("input", () => {
           const key = inp.dataset.key;
           const val = inp.value.replace(/[^0-9]/g, "");
+          if (inp.value !== val) inp.value = val;
           state.counts[stepKey][key] = val;
           saveState();
           updateRowAndTotals(inp.closest(".denom-row"), stepKey, key);
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const nextInp = allQtyInputs[idx + 1];
+            if (nextInp) {
+              nextInp.focus();
+            } else {
+              document.getElementById("ref-input").focus();
+            }
+          }
         });
       });
 
@@ -1222,6 +1271,15 @@
       const diffEl = document.getElementById("ref-diff-val");
       diffEl.textContent = formatMoney(diff, true) + " ₽";
       diffEl.className = "ref-diff-val " + diffClass(diff);
+
+      const hintEl = document.getElementById("ref-eval-hint");
+      if (hintEl) {
+        if (stepKey === "safe" && hasOperators(state.refs.dds)) {
+          hintEl.textContent = "= " + formatMoney(evalExpr(state.refs.dds)) + " ₽";
+        } else {
+          hintEl.textContent = "";
+        }
+      }
       updateTabSums();
     }
 
@@ -1264,6 +1322,12 @@
       document.getElementById("sum-x-k3-wrap").classList.toggle("hidden", !state.k3Enabled);
       document.getElementById("sum-dds-wrap").style.gridColumn = state.k3Enabled ? "span 1" : "span 2";
       document.getElementById("sum-dds").value = state.refs.dds || "";
+      const sumDdsEval = document.getElementById("sum-dds-eval");
+      if (sumDdsEval) {
+        sumDdsEval.textContent = hasOperators(state.refs.dds)
+          ? "= " + formatMoney(evalExpr(state.refs.dds)) + " ₽"
+          : "";
+      }
 
       document.getElementById("extra-incass").value = state.extras.incass || "";
       document.getElementById("extra-returns").value = state.extras.returns || "";
@@ -1352,7 +1416,9 @@
       tbody.innerHTML = html;
 
       document.getElementById("ps-grand-total").textContent = formatMoney(calcGrandDiff(), true);
-      document.getElementById("ps-dds").textContent = formatMoney(xs);
+      document.getElementById("ps-dds").textContent = hasOperators(state.refs.dds)
+        ? `${state.refs.dds.trim()} = ${formatMoney(xs)}`
+        : formatMoney(xs);
       document.getElementById("ps-incass").textContent = state.extras.incass ? state.extras.incass : "—";
       document.getElementById("ps-returns").textContent = state.extras.returns ? state.extras.returns : "—";
       document.getElementById("ps-expenses").textContent = state.extras.expenses ? state.extras.expenses : "—";
